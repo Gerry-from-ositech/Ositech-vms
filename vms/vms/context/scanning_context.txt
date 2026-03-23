@@ -1,0 +1,56 @@
+create file vms/scanner.py that will hold the backend function scan_for_cves() this allows access
+to the logic for long running tasks that involve cve scanning. This type of scanning involvs API calls to the NVD endpoint 
+and could take some time. They should run in to avoid blocking utilizing Reflex and Python 3.12.3
+
+The update_status() function is passed in so status messages can access the message Queue
+
+Below is a phsodo code fragment that shows the variations in how the parameters are used. Dependent
+code is located in the directory "cvescan" this code  has to be integrated into the Reflex app to
+allow the long running tasks to run. This code was lifted from a differnt app.
+
+from typing import Dict, Any
+from .cvescan import vulnerabilityScanner
+
+def scan_for_cves(params):
+        '''
+        Valid frontend calls for long running tasks:
+            command_start('scan_for_cves', {'pkgs':'all'})
+            command_start('scan_for_cves', {'pkgs':'some_pkg_name'})
+            command_start('scan_for_cves', {'pkgs':'some_pkg_name', 'cpe':'somecpe','version':'1.2.3'})
+           
+        '''
+        scanner = None
+        if params['pkgs'] == 'all' : all packages will be scanned, takes the longest
+             scanner = vulnerabilityScanner.VulnScanner("all", update_status)
+        if params['pkgs'] == 'some package name' no 'cpe' : just the specififed package is scanned
+            scanner = vulnerabilityScanner.VulnScanner("some package name'", update_status)
+        if scanner:
+            count = await scanner.PerformScan()
+            return {"new_cve_count": count }
+            
+        if params['cpe']  has value : the some package name is scanned but the specified cpe is used
+           # Create scanner with package name, CPE, version, and status callback
+           scanner = packageScanner.PackageVulnScanner(
+              self.parameters['pkgName'],
+              self.parameters['cpe'],
+              self.parameters['version'],
+              update_status
+            )
+            
+             count = await scanner.ScanPackage()
+             update_status(f"{count} CVEs found for {params['pkgName']} Ver. {params['version']}")
+             return {"numOfCves": count}
+        else:
+           return {'Failed': 'Invalide parameters in scan_for_cves  Function'
+           
+        
+The  proj_file_path varable in projConfig.py is set when the user is registered after login. This string value is set to "projects/project_id"
+the project_id is the project alais with all blanks replaced by '_'. proj_file_path is used to modify the ptoject path in vulnerabilityScanner
+so the files and directories used during execution go to the right place. The database schema is the same for all Ptojects.
+           
+When testing make sure proj_file_path varable in projConfig.py is "projects/Test1" This directory can be observed for file changes during the test.
+ 
+
+
+
+

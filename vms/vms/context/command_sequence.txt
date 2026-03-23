@@ -1,0 +1,151 @@
+Long running tasks context:
+
+This description is for a 3-command sequence pattern for executing long-running tasks in the Reflex application. The system allows backend tasks to run synchronously (one at a time) without complex task orchestration, while providing real-time status updates to the frontend.
+
+The backend tasks could involve CPU intensive calculations, database manipulation and interaction with micro-services as well as API calls to external endpoints. These tasks could take a few seconds to several minutes to complete. 
+
+Note: These backend tasks run synchronously and will only be run one at time with the front end having to wait until the operation was finished before getting back control of the UI. This allows the backend implementation to simplify the process without having to use Celery or other complex task management. With only one task running at a time no need to keep track of task IDs
+
+The system uses a 3-step command pattern:
+
+1. **`command_start`** - Initiates a task and returns success/failure status
+2. **`command_status`** - Polls for status updates from the running task
+3. **`command_result`** - Retrieves the final result after task completion
+
+1. (command_start) First the frontend, usually as a result of an event handler invocation would call the backed to start the command
+The parameters of this command includes the name of the command and a Dict of parameters that will be used by the command. The parameters if
+there are any will be command specific.
+
+
+The return value from the backed is a Dict that has status of the command which could be:
+1."Started" -  which indicates the long running task has started and the status should be monatored by the next command in the sequence described below
+2."Failed" - invalid or unrecognized command or something wrong with the parameters. The command sequence terminates. A returned message is displayed in the output window
+3."Completed" - The command was not long running and has completed. The retuning payload Dict in the result depends on the command executed
+
+In the case of a longruning command started the UI compoents are disabled. Only the write only output window is active and a busy indicator/spinner is shown to the user as the backend runs the task.  The spinner is shown below the Project name lable centered over the output window.
+
+2. (command_status) After a successful command_start the status of the running command is monitored by this command. This call is used to poll for the current status of the running command. The return value will be a string that represents the current status of the executing command.
+In most cases this text will be sent to the output window. All statu smessages should have a trailing '\n' as required by the output window.
+If an empty string is returned there is no status and after a brief delay the command_status is called again. This polling continues
+until the retuning string starts with "completed" or "failed" at which time the polling loop is terminated.
+If this polling operation returns an empty string or does not return from the call for two minutes the polling loop will
+timeout, control of the user interface is returned to the user, the busy spinner icon is removed and a timeout message is placed in the output window. If the backend
+is not responding it may indicate it has crashed.
+
+3. (command_result) The final backend command retrieves the final result of the long running operation in the form of a dict. The content of the dict will depend on the command that was executed and if it was completed successfully or failed.
+
+There is some flexibility in how the commands are used. If a task just takes a few seconds to run may only use command_start or
+just command_start and command_result. Longer running tasks can use all three commands.
+
+## Message Flow showing all three commands
+
+```
+Frontend                Backend                  Task
+   |                       |                       |
+   |--command_start------->|                       |
+   |<-----{running}--------|                       |
+   |                       |---start_task--------->|
+   |                       |                       |
+   |--command_status------>|                       |
+   |<----status_msg--------|<---put_status---------|
+   |                       |                       |
+   |--command_status------>|                       |
+   |<----status_msg--------|<---put_status---------|
+   |                       |                       |
+   ...polling every 1 second...
+   |                       |                       |
+   |--command_status------>|                       |
+   |<---"completed"--------|<---put_status---------|
+   |                       |                       |
+   |--command_result------>|                       |
+   |<-----{result}---------|                       |
+```
+
+## Features
+
+### Synchronous Execution
+- Only one task runs at a time
+- No task IDs needed
+- Simple state management
+
+### Queue-Based Messaging
+- Backend puts messages on Queue with `put_status()`
+- Frontend retrieves messages with `command_status()`
+- No status messages are lost
+- Messages automatically include trailing newlines for display in outp[ut window
+
+### Frontend Polling
+- 1-second intervals between polls
+- 2-minute timeout (configurable via `max_polls`)
+- Displays timeout message if backend doesn't respond
+- Auto-scrolls output window to bottom
+
+### UI State Management
+- Disables all interactive elements during task execution
+- Shows spinner while running
+- Prevents multiple concurrent tasks
+
+## Implementation Details from a previous Reflex prototype
+
+For other lessons lerned in the prototype code see ASYNC_GENERATOR_FIX.md and COMPLETE_FIX_SUMMARY.md
+
+### Why Queue?
+
+The Queue ensures that status messages sent from the backend task are not lost between frontend polling intervals. Messages accumulate in the Queue and are retrieved in FIFO order when `command_status()` is called.
+
+### Why Async?
+
+The backend task uses `asyncio` to allow for:
+- Non-blocking delays (`await asyncio.sleep()`)
+- Concurrent operation with the frontend polling
+- Clean integration with Reflex's async event loop
+
+### Timeout Handling
+
+If the backend task doesn't respond for 2 minutes (120 polls × 1 second):
+- Polling loop terminates
+- UI controls are re-enabled
+- Timeout message is displayed
+- Indicates possible backend crash
+
+
+TODO:
+To test the command sequence implement a simulation of tasks running on the backend
+1. Use onClick handler for navagation menu item "Scan all Package" to simulate a long running task to test all three commqnds
+2. Use onClick handler navagation menu item "Scan single Package" to simulate a short task testing the first command.
+
+For simulation 1, test the output window dynmice display of status messages and auto-scrolling by randomly sending
+status messages during the (command_status) polling. The simulation could perfrom some database reads insert some 
+random delays and provide status messages for at least 1 Minute.
+
+Commend sequence  paramter and response examples:
+
+(command_start)
+command name = 'run_scan'
+parameters = {
+    'mode': 'worker',
+    'verbose':False
+}
+return on success:
+{
+    'status':'running'
+}
+return on failure:
+{
+    'status':'failed',
+    'error':"Invalid parameter 'whatever'""
+}
+
+(command_status) Pooling for status messages from backend, messages put in output page with auto-scrolling to keep in view
+return: 
+
+'' or 'some text for output window' or 'completed' or 'failed'
+
+
+ (command_result) - Returns the result of the task, my be empty, task dependent
+ return:
+ {
+    'result': 'some info'
+ }
+
+

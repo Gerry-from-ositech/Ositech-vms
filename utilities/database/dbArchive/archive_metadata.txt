@@ -1,0 +1,16 @@
+Database Archive Created: 2025-11-07T16:47:27.100486
+============================================================
+
+Database: admindb
+  users: admindb_users.csv (3 rows)
+  projects: admindb_projects.csv (2 rows)
+  Subtotal: 5 rows
+
+Database: exp2db
+  packages: exp2db_packages.csv (202 rows)
+  cves: exp2db_cves.csv (2,962 rows)
+  Subtotal: 3,164 rows
+
+Archive Summary:
+  Total files: 4
+  Total rows: 3,169

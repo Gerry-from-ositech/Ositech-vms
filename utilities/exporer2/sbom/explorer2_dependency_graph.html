@@ -1,0 +1,786 @@
+<html>
+    <head>
+        <meta charset="utf-8">
+        
+            <script src="lib/bindings/utils.js"></script>
+            <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/dist/vis-network.min.css" integrity="sha512-WgxfT5LWjfszlPHXRmBWHkV2eceiWTOBvrKCNbdgDYTHrT2AeLCGbF4sZlZw3UMN3WtL0tGUoIAKsu8mllg/XA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/vis-network.min.js" integrity="sha512-LnvoEWDFrqGHlHmDD2101OrLcbsfkrzoSpvtSQtxK3RMnRV0eOkhhBN2dXHKRrUU8p2DGRTk35n4O8nWSVe1mQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+            
+                <link href="lib/tom-select/tom-select.css" rel="stylesheet">
+                <script src="lib/tom-select/tom-select.complete.min.js"></script>
+            
+        
+<center>
+<h1></h1>
+</center>
+
+<!-- <link rel="stylesheet" href="../node_modules/vis/dist/vis.min.css" type="text/css" />
+<script type="text/javascript" src="../node_modules/vis/dist/vis.js"> </script>-->
+        <link
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/css/bootstrap.min.css"
+          rel="stylesheet"
+          integrity="sha384-eOJMYsd53ii+scO/bJGFsiCZc+5NDVN2yr8+0RDqr0Ql0h+rP48ckxlpbzKgwra6"
+          crossorigin="anonymous"
+        />
+        <script
+          src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/js/bootstrap.bundle.min.js"
+          integrity="sha384-JEW9xMcG8R+pH31jmWH6WWP0WintQrMb4s7ZOdauHnUtxwoG2vI5DkLtS3qm9Ekf"
+          crossorigin="anonymous"
+        ></script>
+
+
+        <center>
+          <h1></h1>
+        </center>
+        <style type="text/css">
+
+             #mynetwork {
+                 width: 100%;
+                 height: 750px;
+                 background-color: #222222;
+                 border: 1px solid lightgray;
+                 position: relative;
+                 float: left;
+             }
+
+             
+             #loadingBar {
+                 position:absolute;
+                 top:0px;
+                 left:0px;
+                 width: 100%;
+                 height: 750px;
+                 background-color:rgba(200,200,200,0.8);
+                 -webkit-transition: all 0.5s ease;
+                 -moz-transition: all 0.5s ease;
+                 -ms-transition: all 0.5s ease;
+                 -o-transition: all 0.5s ease;
+                 transition: all 0.5s ease;
+                 opacity:1;
+             }
+
+             #bar {
+                 position:absolute;
+                 top:0px;
+                 left:0px;
+                 width:20px;
+                 height:20px;
+                 margin:auto auto auto auto;
+                 border-radius:11px;
+                 border:2px solid rgba(30,30,30,0.05);
+                 background: rgb(0, 173, 246); /* Old browsers */
+                 box-shadow: 2px 0px 4px rgba(0,0,0,0.4);
+             }
+
+             #border {
+                 position:absolute;
+                 top:10px;
+                 left:10px;
+                 width:500px;
+                 height:23px;
+                 margin:auto auto auto auto;
+                 box-shadow: 0px 0px 4px rgba(0,0,0,0.2);
+                 border-radius:10px;
+             }
+
+             #text {
+                 position:absolute;
+                 top:8px;
+                 left:530px;
+                 width:30px;
+                 height:50px;
+                 margin:auto auto auto auto;
+                 font-size:22px;
+                 color: #000000;
+             }
+
+             div.outerBorder {
+                 position:relative;
+                 top:400px;
+                 width:600px;
+                 height:44px;
+                 margin:auto auto auto auto;
+                 border:8px solid rgba(0,0,0,0.1);
+                 background: rgb(252,252,252); /* Old browsers */
+                 background: -moz-linear-gradient(top,  rgba(252,252,252,1) 0%, rgba(237,237,237,1) 100%); /* FF3.6+ */
+                 background: -webkit-gradient(linear, left top, left bottom, color-stop(0%,rgba(252,252,252,1)), color-stop(100%,rgba(237,237,237,1))); /* Chrome,Safari4+ */
+                 background: -webkit-linear-gradient(top,  rgba(252,252,252,1) 0%,rgba(237,237,237,1) 100%); /* Chrome10+,Safari5.1+ */
+                 background: -o-linear-gradient(top,  rgba(252,252,252,1) 0%,rgba(237,237,237,1) 100%); /* Opera 11.10+ */
+                 background: -ms-linear-gradient(top,  rgba(252,252,252,1) 0%,rgba(237,237,237,1) 100%); /* IE10+ */
+                 background: linear-gradient(to bottom,  rgba(252,252,252,1) 0%,rgba(237,237,237,1) 100%); /* W3C */
+                 filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#fcfcfc', endColorstr='#ededed',GradientType=0 ); /* IE6-9 */
+                 border-radius:72px;
+                 box-shadow: 0px 0px 10px rgba(0,0,0,0.2);
+             }
+             
+
+             
+
+             
+        </style>
+    </head>
+
+
+    <body>
+        <div class="card" style="width: 100%">
+            
+                <div id="select-menu" class="card-header">
+                    <div class="row no-gutters">
+                        <div class="col-10 pb-2">
+                            <select
+                            class="form-select"
+                            aria-label="Default select example"
+                            onchange="selectNode([value]);"
+                            id="select-node"
+                            placeholder="Select node..."
+                            >
+                                <option selected>Select a Node by ID</option>
+                                
+                                    <option value="1905daemon">1905daemon</option>
+                                
+                                    <option value="ip-bridge">ip-bridge</option>
+                                
+                                    <option value="libnl-tiny">libnl-tiny</option>
+                                
+                                    <option value="wapp">wapp</option>
+                                
+                                    <option value="libmnl">libmnl</option>
+                                
+                                    <option value="libkvcutil">libkvcutil</option>
+                                
+                                    <option value="libopenssl">libopenssl</option>
+                                
+                                    <option value="libpthread">libpthread</option>
+                                
+                                    <option value="librt">librt</option>
+                                
+                                    <option value="arp-scan">arp-scan</option>
+                                
+                                    <option value="libpcap">libpcap</option>
+                                
+                                    <option value="attr">attr</option>
+                                
+                                    <option value="libattr">libattr</option>
+                                
+                                    <option value="avahi-dbus-daemon">avahi-dbus-daemon</option>
+                                
+                                    <option value="libavahi-dbus-support">libavahi-dbus-support</option>
+                                
+                                    <option value="libdaemon">libdaemon</option>
+                                
+                                    <option value="libexpat">libexpat</option>
+                                
+                                    <option value="dbus">dbus</option>
+                                
+                                    <option value="base-files">base-files</option>
+                                
+                                    <option value="fstools">fstools</option>
+                                
+                                    <option value="fwtool">fwtool</option>
+                                
+                                    <option value="jsonfilter">jsonfilter</option>
+                                
+                                    <option value="libc">libc</option>
+                                
+                                    <option value="netifd">netifd</option>
+                                
+                                    <option value="openwrt-keyring">openwrt-keyring</option>
+                                
+                                    <option value="ubi-utils">ubi-utils</option>
+                                
+                                    <option value="usign">usign</option>
+                                
+                                    <option value="libfstools-bootparam">libfstools-bootparam</option>
+                                
+                                    <option value="ubox">ubox</option>
+                                
+                                    <option value="libjson-c">libjson-c</option>
+                                
+                                    <option value="libubox">libubox</option>
+                                
+                                    <option value="libgcc">libgcc</option>
+                                
+                                    <option value="jshn">jshn</option>
+                                
+                                    <option value="libubus">libubus</option>
+                                
+                                    <option value="libuci">libuci</option>
+                                
+                                    <option value="ubus">ubus</option>
+                                
+                                    <option value="ubusd">ubusd</option>
+                                
+                                    <option value="block-mount">block-mount</option>
+                                
+                                    <option value="libblobmsg-json">libblobmsg-json</option>
+                                
+                                    <option value="blockd">blockd</option>
+                                
+                                    <option value="busybox">busybox</option>
+                                
+                                    <option value="libpam">libpam</option>
+                                
+                                    <option value="cgi-io">cgi-io</option>
+                                
+                                    <option value="comgt">comgt</option>
+                                
+                                    <option value="chat">chat</option>
+                                
+                                    <option value="conntrack">conntrack</option>
+                                
+                                    <option value="libnetfilter-conntrack">libnetfilter-conntrack</option>
+                                
+                                    <option value="libnetfilter-cthelper">libnetfilter-cthelper</option>
+                                
+                                    <option value="libnetfilter-cttimeout">libnetfilter-cttimeout</option>
+                                
+                                    <option value="libnetfilter-queue">libnetfilter-queue</option>
+                                
+                                    <option value="libnfnetlink">libnfnetlink</option>
+                                
+                                    <option value="curl">curl</option>
+                                
+                                    <option value="libcurl">libcurl</option>
+                                
+                                    <option value="libgnutls">libgnutls</option>
+                                
+                                    <option value="libmbedtls">libmbedtls</option>
+                                
+                                    <option value="libwolfssl">libwolfssl</option>
+                                
+                                    <option value="datconf">datconf</option>
+                                
+                                    <option value="kvcedit">kvcedit</option>
+                                
+                                    <option value="datconf-lua">datconf-lua</option>
+                                
+                                    <option value="libdbus">libdbus</option>
+                                
+                                    <option value="debuglogd">debuglogd</option>
+                                
+                                    <option value="device">device</option>
+                                
+                                    <option value="dnsmasq">dnsmasq</option>
+                                
+                                    <option value="dropbear">dropbear</option>
+                                
+                                    <option value="zlib">zlib</option>
+                                
+                                    <option value="firewall">firewall</option>
+                                
+                                    <option value="libxtables">libxtables</option>
+                                
+                                    <option value="libnftnl">libnftnl</option>
+                                
+                                    <option value="gpsd">gpsd</option>
+                                
+                                    <option value="libusb">libusb</option>
+                                
+                                    <option value="gpsd-clients">gpsd-clients</option>
+                                
+                                    <option value="libncurses">libncurses</option>
+                                
+                                    <option value="terminfo">terminfo</option>
+                                
+                                    <option value="handle-event">handle-event</option>
+                                
+                                    <option value="interface-uptime">interface-uptime</option>
+                                
+                                    <option value="ip-tiny">ip-tiny</option>
+                                
+                                    <option value="ip6tables">ip6tables</option>
+                                
+                                    <option value="iptables">iptables</option>
+                                
+                                    <option value="kmod">kmod</option>
+                                
+                                    <option value="iperf">iperf</option>
+                                
+                                    <option value="iperf3">iperf3</option>
+                                
+                                    <option value="ipset">ipset</option>
+                                
+                                    <option value="iw">iw</option>
+                                
+                                    <option value="iwinfo">iwinfo</option>
+                                
+                                    <option value="libiwinfo">libiwinfo</option>
+                                
+                                    <option value="libiwinfo-data">libiwinfo-data</option>
+                                
+                                    <option value="json4lua">json4lua</option>
+                                
+                                    <option value="lua">lua</option>
+                                
+                                    <option value="luasocket">luasocket</option>
+                                
+                                    <option value="ksmbd-server">ksmbd-server</option>
+                                
+                                    <option value="libnl-core">libnl-core</option>
+                                
+                                    <option value="libnl-genl">libnl-genl</option>
+                                
+                                    <option value="libatomic">libatomic</option>
+                                
+                                    <option value="libavahi-client">libavahi-client</option>
+                                
+                                    <option value="libblkid">libblkid</option>
+                                
+                                    <option value="libuuid">libuuid</option>
+                                
+                                    <option value="libcap">libcap</option>
+                                
+                                    <option value="libcap-ng">libcap-ng</option>
+                                
+                                    <option value="libgmp">libgmp</option>
+                                
+                                    <option value="libnettle">libnettle</option>
+                                
+                                    <option value="libedit">libedit</option>
+                                
+                                    <option value="libfuse">libfuse</option>
+                                
+                                    <option value="libgcrypt">libgcrypt</option>
+                                
+                                    <option value="libgpg-error">libgpg-error</option>
+                                
+                                    <option value="libid3tag">libid3tag</option>
+                                
+                                    <option value="libimobiledevice">libimobiledevice</option>
+                                
+                                    <option value="libplist">libplist</option>
+                                
+                                    <option value="libusbmuxd">libusbmuxd</option>
+                                
+                                    <option value="libip4tc">libip4tc</option>
+                                
+                                    <option value="libip6tc">libip6tc</option>
+                                
+                                    <option value="libiwinfo-lua">libiwinfo-lua</option>
+                                
+                                    <option value="libjpeg-turbo">libjpeg-turbo</option>
+                                
+                                    <option value="libjson-script">libjson-script</option>
+                                
+                                    <option value="liblucihttp">liblucihttp</option>
+                                
+                                    <option value="liblucihttp-lua">liblucihttp-lua</option>
+                                
+                                    <option value="libmosquitto-ssl">libmosquitto-ssl</option>
+                                
+                                    <option value="libopenssl-conf">libopenssl-conf</option>
+                                
+                                    <option value="libsqlite3">libsqlite3</option>
+                                
+                                    <option value="libtirpc">libtirpc</option>
+                                
+                                    <option value="libubus-lua">libubus-lua</option>
+                                
+                                    <option value="libuci-lua">libuci-lua</option>
+                                
+                                    <option value="libuclient">libuclient</option>
+                                
+                                    <option value="libudev-zero">libudev-zero</option>
+                                
+                                    <option value="libevdev">libevdev</option>
+                                
+                                    <option value="libusb-1.0">libusb-1.0</option>
+                                
+                                    <option value="libustream-openssl">libustream-openssl</option>
+                                
+                                    <option value="openssl">openssl</option>
+                                
+                                    <option value="libvorbis">libvorbis</option>
+                                
+                                    <option value="libogg">libogg</option>
+                                
+                                    <option value="libxml2">libxml2</option>
+                                
+                                    <option value="logd">logd</option>
+                                
+                                    <option value="lua-cjson">lua-cjson</option>
+                                
+                                    <option value="mapd">mapd</option>
+                                
+                                    <option value="libmapd">libmapd</option>
+                                
+                                    <option value="minicom">minicom</option>
+                                
+                                    <option value="minidlna">minidlna</option>
+                                
+                                    <option value="libexif">libexif</option>
+                                
+                                    <option value="libflac">libflac</option>
+                                
+                                    <option value="miniupnpd">miniupnpd</option>
+                                
+                                    <option value="mosquitto-client-ssl">mosquitto-client-ssl</option>
+                                
+                                    <option value="mqtt-client">mqtt-client</option>
+                                
+                                    <option value="mtd">mtd</option>
+                                
+                                    <option value="mtk-base-files">mtk-base-files</option>
+                                
+                                    <option value="mwan3">mwan3</option>
+                                
+                                    <option value="iptables-mod-conntrack-extra">iptables-mod-conntrack-extra</option>
+                                
+                                    <option value="iptables-mod-ipopt">iptables-mod-ipopt</option>
+                                
+                                    <option value="ntfs-3g">ntfs-3g</option>
+                                
+                                    <option value="ntfs-3g-utils">ntfs-3g-utils</option>
+                                
+                                    <option value="odhcp6c">odhcp6c</option>
+                                
+                                    <option value="omcproxy">omcproxy</option>
+                                
+                                    <option value="openssl-util">openssl-util</option>
+                                
+                                    <option value="openvpn-easy-rsa">openvpn-easy-rsa</option>
+                                
+                                    <option value="opkg">opkg</option>
+                                
+                                    <option value="uclient-fetch">uclient-fetch</option>
+                                
+                                    <option value="ppp-mod-pppol2tp">ppp-mod-pppol2tp</option>
+                                
+                                    <option value="ppp-mod-pptp">ppp-mod-pptp</option>
+                                
+                                    <option value="resolveip">resolveip</option>
+                                
+                                    <option value="procd">procd</option>
+                                
+                                    <option value="qos-scripts">qos-scripts</option>
+                                
+                                    <option value="qrencode">qrencode</option>
+                                
+                                    <option value="libqrencode">libqrencode</option>
+                                
+                                    <option value="rpcd">rpcd</option>
+                                
+                                    <option value="rpcd-mod-luci">rpcd-mod-luci</option>
+                                
+                                    <option value="rpcd-mod-rrdns">rpcd-mod-rrdns</option>
+                                
+                                    <option value="speedtest-cli">speedtest-cli</option>
+                                
+                                    <option value="sqlite3-cli">sqlite3-cli</option>
+                                
+                                    <option value="libreadline">libreadline</option>
+                                
+                                    <option value="swconfig">swconfig</option>
+                                
+                                    <option value="switch">switch</option>
+                                
+                                    <option value="sys-upgrade">sys-upgrade</option>
+                                
+                                    <option value="luci">luci</option>
+                                
+                                    <option value="tc-mod-iptables">tc-mod-iptables</option>
+                                
+                                    <option value="tc-tiny">tc-tiny</option>
+                                
+                                    <option value="tcpdump">tcpdump</option>
+                                
+                                    <option value="uci">uci</option>
+                                
+                                    <option value="uhttpd">uhttpd</option>
+                                
+                                    <option value="uhttpd-mod-ubus">uhttpd-mod-ubus</option>
+                                
+                                    <option value="urandom-seed">urandom-seed</option>
+                                
+                                    <option value="getrandom">getrandom</option>
+                                
+                                    <option value="urngd">urngd</option>
+                                
+                                    <option value="usbmuxd">usbmuxd</option>
+                                
+                                    <option value="usbutils">usbutils</option>
+                                
+                                    <option value="usbids">usbids</option>
+                                
+                                    <option value="util-linux">util-linux</option>
+                                
+                                    <option value="wifidog">wifidog</option>
+                                
+                                    <option value="iptables-mod-extra">iptables-mod-extra</option>
+                                
+                                    <option value="iptables-mod-nat-extra">iptables-mod-nat-extra</option>
+                                
+                                    <option value="wifimac-trackerd">wifimac-trackerd</option>
+                                
+                                    <option value="xl2tpd">xl2tpd</option>
+                                
+                                    <option value="8021xd">8021xd</option>
+                                
+                                    <option value="at-cmd">at-cmd</option>
+                                
+                                    <option value="ated-ext">ated-ext</option>
+                                
+                                    <option value="awscred">awscred</option>
+                                
+                                    <option value="ca-bundle">ca-bundle</option>
+                                
+                                    <option value="ca-certificates">ca-certificates</option>
+                                
+                                    <option value="cjson">cjson</option>
+                                
+                                    <option value="connectivity-check">connectivity-check</option>
+                                
+                                    <option value="data-usage">data-usage</option>
+                                
+                                    <option value="ethtool">ethtool</option>
+                                
+                                    <option value="fwdd">fwdd</option>
+                                
+                                    <option value="gps-capture">gps-capture</option>
+                                
+                                    <option value="gps-track">gps-track</option>
+                                
+                                    <option value="gpsd-utils">gpsd-utils</option>
+                                
+                                    <option value="iptables-mod-ipsec">iptables-mod-ipsec</option>
+                                
+                                    <option value="libbz2">libbz2</option>
+                                
+                                    <option value="libcares">libcares</option>
+                                
+                                    <option value="libffmpeg-audio-dec">libffmpeg-audio-dec</option>
+                                
+                                    <option value="libipset">libipset</option>
+                                
+                                    <option value="liblz4">liblz4</option>
+                                
+                                    <option value="liblzo">liblzo</option>
+                                
+                                    <option value="libnghttp2">libnghttp2</option>
+                                
+                                    <option value="libpopt">libpopt</option>
+                                
+                                    <option value="libtasn1">libtasn1</option>
+                                
+                                    <option value="liburing">liburing</option>
+                                
+                                    <option value="linux">linux</option>
+                                
+                                    <option value="luci-app-cellularinfo">luci-app-cellularinfo</option>
+                                
+                                    <option value="luci-app-mtk">luci-app-mtk</option>
+                                
+                                    <option value="luci-app-watchdog">luci-app-watchdog</option>
+                                
+                                    <option value="luci-base">luci-base</option>
+                                
+                                    <option value="luci-lib-base">luci-lib-base</option>
+                                
+                                    <option value="luci-lib-ip">luci-lib-ip</option>
+                                
+                                    <option value="luci-lib-json">luci-lib-json</option>
+                                
+                                    <option value="luci-lib-jsonc">luci-lib-jsonc</option>
+                                
+                                    <option value="luci-lib-nixio">luci-lib-nixio</option>
+                                
+                                    <option value="mii-mgr">mii-mgr</option>
+                                
+                                    <option value="mtk-factory-rw">mtk-factory-rw</option>
+                                
+                                    <option value="mtkhnat-util">mtkhnat-util</option>
+                                
+                                    <option value="musl">musl</option>
+                                
+                                    <option value="odhcpd-ipv6only">odhcpd-ipv6only</option>
+                                
+                                    <option value="openssh-sftp-server">openssh-sftp-server</option>
+                                
+                                    <option value="openwrt">openwrt</option>
+                                
+                                    <option value="osimodel">osimodel</option>
+                                
+                                    <option value="ppp">ppp</option>
+                                
+                                    <option value="ppp-mod-pppoe">ppp-mod-pppoe</option>
+                                
+                                    <option value="qfirehose">qfirehose</option>
+                                
+                                    <option value="qfirm-update">qfirm-update</option>
+                                
+                                    <option value="regs">regs</option>
+                                
+                                    <option value="sigma-daemon">sigma-daemon</option>
+                                
+                                    <option value="ustream-ssl">ustream-ssl</option>
+                                
+                                    <option value="wifi-monitor">wifi-monitor</option>
+                                
+                                    <option value="wifi-profile">wifi-profile</option>
+                                
+                                    <option value="wificonf">wificonf</option>
+                                
+                                    <option value="wireguard-tools">wireguard-tools</option>
+                                
+                                    <option value="wireless-regdb">wireless-regdb</option>
+                                
+                                    <option value="wireless-tools">wireless-tools</option>
+                                
+                                    <option value="wsdd2">wsdd2</option>
+                                
+                                    <option value="z8106ax-dsim-files">z8106ax-dsim-files</option>
+                                
+                            </select>
+                        </div>
+                        <div class="col-2 pb-2">
+                            <button type="button" class="btn btn-primary btn-block" onclick="neighbourhoodHighlight({nodes: []});">Reset Selection</button>
+                        </div>
+                    </div>
+                </div>
+            
+            
+            <div id="mynetwork" class="card-body"></div>
+        </div>
+
+        
+            <div id="loadingBar">
+              <div class="outerBorder">
+                <div id="text">0%</div>
+                <div id="border">
+                  <div id="bar"></div>
+                </div>
+              </div>
+            </div>
+        
+        
+
+        <script type="text/javascript">
+
+              // initialize global variables.
+              var edges;
+              var nodes;
+              var allNodes;
+              var allEdges;
+              var nodeColors;
+              var originalNodes;
+              var network;
+              var container;
+              var options, data;
+              var filter = {
+                  item : '',
+                  property : '',
+                  value : []
+              };
+
+              
+                  new TomSelect("#select-node",{
+                      create: false,
+                      sortField: {
+                          field: "text",
+                          direction: "asc"
+                      }
+                  });
+              
+
+              
+
+              // This method is responsible for drawing the graph, returns the drawn network
+              function drawGraph() {
+                  var container = document.getElementById('mynetwork');
+
+                  
+
+                  // parsing and collecting nodes and edges from the python
+                  nodes = new vis.DataSet([{"color": "#97c2fc", "font": {"color": "white"}, "id": "1905daemon", "label": "1905daemon", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "ip-bridge", "label": "ip-bridge", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libnl-tiny", "label": "libnl-tiny", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "wapp", "label": "wapp", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libmnl", "label": "libmnl", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libkvcutil", "label": "libkvcutil", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libopenssl", "label": "libopenssl", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libpthread", "label": "libpthread", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "librt", "label": "librt", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "arp-scan", "label": "arp-scan", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libpcap", "label": "libpcap", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "attr", "label": "attr", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libattr", "label": "libattr", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "avahi-dbus-daemon", "label": "avahi-dbus-daemon", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libavahi-dbus-support", "label": "libavahi-dbus-support", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libdaemon", "label": "libdaemon", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libexpat", "label": "libexpat", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "dbus", "label": "dbus", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "base-files", "label": "base-files", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "fstools", "label": "fstools", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "fwtool", "label": "fwtool", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "jsonfilter", "label": "jsonfilter", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libc", "label": "libc", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "netifd", "label": "netifd", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "openwrt-keyring", "label": "openwrt-keyring", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "ubi-utils", "label": "ubi-utils", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "usign", "label": "usign", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libfstools-bootparam", "label": "libfstools-bootparam", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "ubox", "label": "ubox", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libjson-c", "label": "libjson-c", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libubox", "label": "libubox", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libgcc", "label": "libgcc", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "jshn", "label": "jshn", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libubus", "label": "libubus", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libuci", "label": "libuci", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "ubus", "label": "ubus", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "ubusd", "label": "ubusd", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "block-mount", "label": "block-mount", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libblobmsg-json", "label": "libblobmsg-json", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "blockd", "label": "blockd", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "busybox", "label": "busybox", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libpam", "label": "libpam", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "cgi-io", "label": "cgi-io", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "comgt", "label": "comgt", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "chat", "label": "chat", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "conntrack", "label": "conntrack", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libnetfilter-conntrack", "label": "libnetfilter-conntrack", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libnetfilter-cthelper", "label": "libnetfilter-cthelper", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libnetfilter-cttimeout", "label": "libnetfilter-cttimeout", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libnetfilter-queue", "label": "libnetfilter-queue", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libnfnetlink", "label": "libnfnetlink", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "curl", "label": "curl", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libcurl", "label": "libcurl", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libgnutls", "label": "libgnutls", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libmbedtls", "label": "libmbedtls", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libwolfssl", "label": "libwolfssl", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "datconf", "label": "datconf", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "kvcedit", "label": "kvcedit", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "datconf-lua", "label": "datconf-lua", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libdbus", "label": "libdbus", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "debuglogd", "label": "debuglogd", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "device", "label": "device", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "dnsmasq", "label": "dnsmasq", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "dropbear", "label": "dropbear", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "zlib", "label": "zlib", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "firewall", "label": "firewall", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libxtables", "label": "libxtables", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libnftnl", "label": "libnftnl", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "gpsd", "label": "gpsd", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libusb", "label": "libusb", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "gpsd-clients", "label": "gpsd-clients", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libncurses", "label": "libncurses", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "terminfo", "label": "terminfo", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "handle-event", "label": "handle-event", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "interface-uptime", "label": "interface-uptime", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "ip-tiny", "label": "ip-tiny", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "ip6tables", "label": "ip6tables", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "iptables", "label": "iptables", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "kmod", "label": "kmod", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "iperf", "label": "iperf", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "iperf3", "label": "iperf3", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "ipset", "label": "ipset", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "iw", "label": "iw", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "iwinfo", "label": "iwinfo", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libiwinfo", "label": "libiwinfo", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libiwinfo-data", "label": "libiwinfo-data", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "json4lua", "label": "json4lua", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "lua", "label": "lua", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "luasocket", "label": "luasocket", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "ksmbd-server", "label": "ksmbd-server", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libnl-core", "label": "libnl-core", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libnl-genl", "label": "libnl-genl", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libatomic", "label": "libatomic", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libavahi-client", "label": "libavahi-client", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libblkid", "label": "libblkid", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libuuid", "label": "libuuid", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libcap", "label": "libcap", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libcap-ng", "label": "libcap-ng", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libgmp", "label": "libgmp", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libnettle", "label": "libnettle", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libedit", "label": "libedit", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libfuse", "label": "libfuse", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libgcrypt", "label": "libgcrypt", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libgpg-error", "label": "libgpg-error", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libid3tag", "label": "libid3tag", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libimobiledevice", "label": "libimobiledevice", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libplist", "label": "libplist", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libusbmuxd", "label": "libusbmuxd", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libip4tc", "label": "libip4tc", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libip6tc", "label": "libip6tc", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libiwinfo-lua", "label": "libiwinfo-lua", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libjpeg-turbo", "label": "libjpeg-turbo", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libjson-script", "label": "libjson-script", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "liblucihttp", "label": "liblucihttp", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "liblucihttp-lua", "label": "liblucihttp-lua", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libmosquitto-ssl", "label": "libmosquitto-ssl", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libopenssl-conf", "label": "libopenssl-conf", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libsqlite3", "label": "libsqlite3", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libtirpc", "label": "libtirpc", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libubus-lua", "label": "libubus-lua", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libuci-lua", "label": "libuci-lua", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libuclient", "label": "libuclient", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libudev-zero", "label": "libudev-zero", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libevdev", "label": "libevdev", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libusb-1.0", "label": "libusb-1.0", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libustream-openssl", "label": "libustream-openssl", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "openssl", "label": "openssl", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libvorbis", "label": "libvorbis", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libogg", "label": "libogg", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libxml2", "label": "libxml2", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "logd", "label": "logd", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "lua-cjson", "label": "lua-cjson", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "mapd", "label": "mapd", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libmapd", "label": "libmapd", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "minicom", "label": "minicom", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "minidlna", "label": "minidlna", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libexif", "label": "libexif", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libflac", "label": "libflac", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "miniupnpd", "label": "miniupnpd", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "mosquitto-client-ssl", "label": "mosquitto-client-ssl", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "mqtt-client", "label": "mqtt-client", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "mtd", "label": "mtd", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "mtk-base-files", "label": "mtk-base-files", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "mwan3", "label": "mwan3", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "iptables-mod-conntrack-extra", "label": "iptables-mod-conntrack-extra", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "iptables-mod-ipopt", "label": "iptables-mod-ipopt", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "ntfs-3g", "label": "ntfs-3g", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "ntfs-3g-utils", "label": "ntfs-3g-utils", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "odhcp6c", "label": "odhcp6c", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "omcproxy", "label": "omcproxy", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "openssl-util", "label": "openssl-util", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "openvpn-easy-rsa", "label": "openvpn-easy-rsa", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "opkg", "label": "opkg", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "uclient-fetch", "label": "uclient-fetch", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "ppp-mod-pppol2tp", "label": "ppp-mod-pppol2tp", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "ppp-mod-pptp", "label": "ppp-mod-pptp", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "resolveip", "label": "resolveip", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "procd", "label": "procd", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "qos-scripts", "label": "qos-scripts", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "qrencode", "label": "qrencode", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libqrencode", "label": "libqrencode", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "rpcd", "label": "rpcd", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "rpcd-mod-luci", "label": "rpcd-mod-luci", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "rpcd-mod-rrdns", "label": "rpcd-mod-rrdns", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "speedtest-cli", "label": "speedtest-cli", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "sqlite3-cli", "label": "sqlite3-cli", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libreadline", "label": "libreadline", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "swconfig", "label": "swconfig", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "switch", "label": "switch", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "sys-upgrade", "label": "sys-upgrade", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "luci", "label": "luci", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "tc-mod-iptables", "label": "tc-mod-iptables", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "tc-tiny", "label": "tc-tiny", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "tcpdump", "label": "tcpdump", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "uci", "label": "uci", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "uhttpd", "label": "uhttpd", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "uhttpd-mod-ubus", "label": "uhttpd-mod-ubus", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "urandom-seed", "label": "urandom-seed", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "getrandom", "label": "getrandom", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "urngd", "label": "urngd", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "usbmuxd", "label": "usbmuxd", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "usbutils", "label": "usbutils", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "usbids", "label": "usbids", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "util-linux", "label": "util-linux", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "wifidog", "label": "wifidog", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "iptables-mod-extra", "label": "iptables-mod-extra", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "iptables-mod-nat-extra", "label": "iptables-mod-nat-extra", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "wifimac-trackerd", "label": "wifimac-trackerd", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "xl2tpd", "label": "xl2tpd", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "8021xd", "label": "8021xd", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "at-cmd", "label": "at-cmd", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "ated-ext", "label": "ated-ext", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "awscred", "label": "awscred", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "ca-bundle", "label": "ca-bundle", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "ca-certificates", "label": "ca-certificates", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "cjson", "label": "cjson", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "connectivity-check", "label": "connectivity-check", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "data-usage", "label": "data-usage", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "ethtool", "label": "ethtool", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "fwdd", "label": "fwdd", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "gps-capture", "label": "gps-capture", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "gps-track", "label": "gps-track", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "gpsd-utils", "label": "gpsd-utils", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "iptables-mod-ipsec", "label": "iptables-mod-ipsec", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libbz2", "label": "libbz2", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libcares", "label": "libcares", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libffmpeg-audio-dec", "label": "libffmpeg-audio-dec", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libipset", "label": "libipset", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "liblz4", "label": "liblz4", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "liblzo", "label": "liblzo", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libnghttp2", "label": "libnghttp2", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libpopt", "label": "libpopt", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "libtasn1", "label": "libtasn1", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "liburing", "label": "liburing", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "linux", "label": "linux", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "luci-app-cellularinfo", "label": "luci-app-cellularinfo", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "luci-app-mtk", "label": "luci-app-mtk", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "luci-app-watchdog", "label": "luci-app-watchdog", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "luci-base", "label": "luci-base", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "luci-lib-base", "label": "luci-lib-base", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "luci-lib-ip", "label": "luci-lib-ip", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "luci-lib-json", "label": "luci-lib-json", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "luci-lib-jsonc", "label": "luci-lib-jsonc", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "luci-lib-nixio", "label": "luci-lib-nixio", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "mii-mgr", "label": "mii-mgr", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "mtk-factory-rw", "label": "mtk-factory-rw", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "mtkhnat-util", "label": "mtkhnat-util", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "musl", "label": "musl", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "odhcpd-ipv6only", "label": "odhcpd-ipv6only", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "openssh-sftp-server", "label": "openssh-sftp-server", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "openwrt", "label": "openwrt", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "osimodel", "label": "osimodel", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "ppp", "label": "ppp", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "ppp-mod-pppoe", "label": "ppp-mod-pppoe", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "qfirehose", "label": "qfirehose", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "qfirm-update", "label": "qfirm-update", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "regs", "label": "regs", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "sigma-daemon", "label": "sigma-daemon", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "ustream-ssl", "label": "ustream-ssl", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "wifi-monitor", "label": "wifi-monitor", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "wifi-profile", "label": "wifi-profile", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "wificonf", "label": "wificonf", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "wireguard-tools", "label": "wireguard-tools", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "wireless-regdb", "label": "wireless-regdb", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "wireless-tools", "label": "wireless-tools", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "wsdd2", "label": "wsdd2", "shape": "dot", "size": 10}, {"color": "#97c2fc", "font": {"color": "white"}, "id": "z8106ax-dsim-files", "label": "z8106ax-dsim-files", "shape": "dot", "size": 10}]);
+                  edges = new vis.DataSet([{"arrows": "to", "from": "1905daemon", "to": "ip-bridge", "width": 1}, {"arrows": "to", "from": "1905daemon", "to": "libnl-tiny", "width": 1}, {"arrows": "to", "from": "1905daemon", "to": "wapp", "width": 1}, {"arrows": "to", "from": "ip-bridge", "to": "libmnl", "width": 1}, {"arrows": "to", "from": "ip-bridge", "to": "libnl-tiny", "width": 1}, {"arrows": "to", "from": "wapp", "to": "libkvcutil", "width": 1}, {"arrows": "to", "from": "wapp", "to": "libnl-tiny", "width": 1}, {"arrows": "to", "from": "wapp", "to": "libopenssl", "width": 1}, {"arrows": "to", "from": "wapp", "to": "libpthread", "width": 1}, {"arrows": "to", "from": "wapp", "to": "librt", "width": 1}, {"arrows": "to", "from": "arp-scan", "to": "libpcap", "width": 1}, {"arrows": "to", "from": "attr", "to": "libattr", "width": 1}, {"arrows": "to", "from": "avahi-dbus-daemon", "to": "libavahi-dbus-support", "width": 1}, {"arrows": "to", "from": "avahi-dbus-daemon", "to": "libdaemon", "width": 1}, {"arrows": "to", "from": "avahi-dbus-daemon", "to": "libexpat", "width": 1}, {"arrows": "to", "from": "avahi-dbus-daemon", "to": "librt", "width": 1}, {"arrows": "to", "from": "libavahi-dbus-support", "to": "dbus", "width": 1}, {"arrows": "to", "from": "librt", "to": "libpthread", "width": 1}, {"arrows": "to", "from": "base-files", "to": "fstools", "width": 1}, {"arrows": "to", "from": "base-files", "to": "fwtool", "width": 1}, {"arrows": "to", "from": "base-files", "to": "jsonfilter", "width": 1}, {"arrows": "to", "from": "base-files", "to": "libc", "width": 1}, {"arrows": "to", "from": "base-files", "to": "netifd", "width": 1}, {"arrows": "to", "from": "base-files", "to": "openwrt-keyring", "width": 1}, {"arrows": "to", "from": "base-files", "to": "ubi-utils", "width": 1}, {"arrows": "to", "from": "base-files", "to": "usign", "width": 1}, {"arrows": "to", "from": "fstools", "to": "libfstools-bootparam", "width": 1}, {"arrows": "to", "from": "fstools", "to": "librt", "width": 1}, {"arrows": "to", "from": "fstools", "to": "ubi-utils", "width": 1}, {"arrows": "to", "from": "fstools", "to": "ubox", "width": 1}, {"arrows": "to", "from": "jsonfilter", "to": "libjson-c", "width": 1}, {"arrows": "to", "from": "jsonfilter", "to": "libubox", "width": 1}, {"arrows": "to", "from": "libc", "to": "libgcc", "width": 1}, {"arrows": "to", "from": "netifd", "to": "jshn", "width": 1}, {"arrows": "to", "from": "netifd", "to": "libnl-tiny", "width": 1}, {"arrows": "to", "from": "netifd", "to": "libubox", "width": 1}, {"arrows": "to", "from": "netifd", "to": "libubus", "width": 1}, {"arrows": "to", "from": "netifd", "to": "libuci", "width": 1}, {"arrows": "to", "from": "netifd", "to": "ubus", "width": 1}, {"arrows": "to", "from": "netifd", "to": "ubusd", "width": 1}, {"arrows": "to", "from": "usign", "to": "libubox", "width": 1}, {"arrows": "to", "from": "block-mount", "to": "libblobmsg-json", "width": 1}, {"arrows": "to", "from": "block-mount", "to": "libfstools-bootparam", "width": 1}, {"arrows": "to", "from": "block-mount", "to": "libjson-c", "width": 1}, {"arrows": "to", "from": "block-mount", "to": "libubox", "width": 1}, {"arrows": "to", "from": "block-mount", "to": "libuci", "width": 1}, {"arrows": "to", "from": "block-mount", "to": "ubox", "width": 1}, {"arrows": "to", "from": "libblobmsg-json", "to": "libjson-c", "width": 1}, {"arrows": "to", "from": "libblobmsg-json", "to": "libubox", "width": 1}, {"arrows": "to", "from": "libuci", "to": "libubox", "width": 1}, {"arrows": "to", "from": "ubox", "to": "librt", "width": 1}, {"arrows": "to", "from": "ubox", "to": "libubox", "width": 1}, {"arrows": "to", "from": "ubox", "to": "libubus", "width": 1}, {"arrows": "to", "from": "ubox", "to": "libuci", "width": 1}, {"arrows": "to", "from": "ubox", "to": "ubus", "width": 1}, {"arrows": "to", "from": "ubox", "to": "ubusd", "width": 1}, {"arrows": "to", "from": "blockd", "to": "block-mount", "width": 1}, {"arrows": "to", "from": "blockd", "to": "fstools", "width": 1}, {"arrows": "to", "from": "blockd", "to": "libblobmsg-json", "width": 1}, {"arrows": "to", "from": "blockd", "to": "libjson-c", "width": 1}, {"arrows": "to", "from": "blockd", "to": "libubus", "width": 1}, {"arrows": "to", "from": "libubus", "to": "libubox", "width": 1}, {"arrows": "to", "from": "busybox", "to": "jsonfilter", "width": 1}, {"arrows": "to", "from": "busybox", "to": "libpam", "width": 1}, {"arrows": "to", "from": "cgi-io", "to": "libubox", "width": 1}, {"arrows": "to", "from": "cgi-io", "to": "libubus", "width": 1}, {"arrows": "to", "from": "comgt", "to": "chat", "width": 1}, {"arrows": "to", "from": "conntrack", "to": "libnetfilter-conntrack", "width": 1}, {"arrows": "to", "from": "conntrack", "to": "libnetfilter-cthelper", "width": 1}, {"arrows": "to", "from": "conntrack", "to": "libnetfilter-cttimeout", "width": 1}, {"arrows": "to", "from": "conntrack", "to": "libnetfilter-queue", "width": 1}, {"arrows": "to", "from": "libnetfilter-conntrack", "to": "libmnl", "width": 1}, {"arrows": "to", "from": "libnetfilter-conntrack", "to": "libnfnetlink", "width": 1}, {"arrows": "to", "from": "libnetfilter-cthelper", "to": "libmnl", "width": 1}, {"arrows": "to", "from": "libnetfilter-cttimeout", "to": "libmnl", "width": 1}, {"arrows": "to", "from": "libnetfilter-queue", "to": "libmnl", "width": 1}, {"arrows": "to", "from": "libnetfilter-queue", "to": "libnfnetlink", "width": 1}, {"arrows": "to", "from": "curl", "to": "libcurl", "width": 1}, {"arrows": "to", "from": "libcurl", "to": "libgnutls", "width": 1}, {"arrows": "to", "from": "libcurl", "to": "libmbedtls", "width": 1}, {"arrows": "to", "from": "libcurl", "to": "libopenssl", "width": 1}, {"arrows": "to", "from": "libcurl", "to": "libwolfssl", "width": 1}, {"arrows": "to", "from": "datconf", "to": "kvcedit", "width": 1}, {"arrows": "to", "from": "kvcedit", "to": "libkvcutil", "width": 1}, {"arrows": "to", "from": "datconf-lua", "to": "datconf", "width": 1}, {"arrows": "to", "from": "dbus", "to": "libdbus", "width": 1}, {"arrows": "to", "from": "dbus", "to": "libexpat", "width": 1}, {"arrows": "to", "from": "libdbus", "to": "libpthread", "width": 1}, {"arrows": "to", "from": "debuglogd", "to": "libblobmsg-json", "width": 1}, {"arrows": "to", "from": "debuglogd", "to": "librt", "width": 1}, {"arrows": "to", "from": "debuglogd", "to": "libubox", "width": 1}, {"arrows": "to", "from": "debuglogd", "to": "libubus", "width": 1}, {"arrows": "to", "from": "device", "to": "libjson-c", "width": 1}, {"arrows": "to", "from": "dnsmasq", "to": "libubus", "width": 1}, {"arrows": "to", "from": "dropbear", "to": "zlib", "width": 1}, {"arrows": "to", "from": "zlib", "to": "zlib", "width": 1}, {"arrows": "to", "from": "firewall", "to": "libubox", "width": 1}, {"arrows": "to", "from": "firewall", "to": "libubus", "width": 1}, {"arrows": "to", "from": "firewall", "to": "libuci", "width": 1}, {"arrows": "to", "from": "firewall", "to": "libxtables", "width": 1}, {"arrows": "to", "from": "libxtables", "to": "libnetfilter-conntrack", "width": 1}, {"arrows": "to", "from": "libxtables", "to": "libnftnl", "width": 1}, {"arrows": "to", "from": "gpsd", "to": "libusb", "width": 1}, {"arrows": "to", "from": "libusb", "to": "libpthread", "width": 1}, {"arrows": "to", "from": "libusb", "to": "librt", "width": 1}, {"arrows": "to", "from": "gpsd-clients", "to": "libncurses", "width": 1}, {"arrows": "to", "from": "libncurses", "to": "terminfo", "width": 1}, {"arrows": "to", "from": "handle-event", "to": "libjson-c", "width": 1}, {"arrows": "to", "from": "interface-uptime", "to": "libjson-c", "width": 1}, {"arrows": "to", "from": "ip-tiny", "to": "libmnl", "width": 1}, {"arrows": "to", "from": "ip-tiny", "to": "libnl-tiny", "width": 1}, {"arrows": "to", "from": "ip6tables", "to": "iptables", "width": 1}, {"arrows": "to", "from": "ip6tables", "to": "kmod", "width": 1}, {"arrows": "to", "from": "iptables", "to": "iptables", "width": 1}, {"arrows": "to", "from": "kmod", "to": "zlib", "width": 1}, {"arrows": "to", "from": "iperf", "to": "libpthread", "width": 1}, {"arrows": "to", "from": "iperf3", "to": "libopenssl", "width": 1}, {"arrows": "to", "from": "libopenssl", "to": "zlib", "width": 1}, {"arrows": "to", "from": "ipset", "to": "libmnl", "width": 1}, {"arrows": "to", "from": "iw", "to": "libnl-tiny", "width": 1}, {"arrows": "to", "from": "iwinfo", "to": "libiwinfo", "width": 1}, {"arrows": "to", "from": "libiwinfo", "to": "libiwinfo-data", "width": 1}, {"arrows": "to", "from": "libiwinfo", "to": "libnl-tiny", "width": 1}, {"arrows": "to", "from": "libiwinfo", "to": "libubus", "width": 1}, {"arrows": "to", "from": "libiwinfo", "to": "libuci", "width": 1}, {"arrows": "to", "from": "jshn", "to": "libblobmsg-json", "width": 1}, {"arrows": "to", "from": "jshn", "to": "libjson-c", "width": 1}, {"arrows": "to", "from": "jshn", "to": "libubox", "width": 1}, {"arrows": "to", "from": "json4lua", "to": "lua", "width": 1}, {"arrows": "to", "from": "json4lua", "to": "luasocket", "width": 1}, {"arrows": "to", "from": "luasocket", "to": "lua", "width": 1}, {"arrows": "to", "from": "ksmbd-server", "to": "libnl-core", "width": 1}, {"arrows": "to", "from": "ksmbd-server", "to": "libnl-genl", "width": 1}, {"arrows": "to", "from": "libnl-core", "to": "libpthread", "width": 1}, {"arrows": "to", "from": "libnl-genl", "to": "libnl-core", "width": 1}, {"arrows": "to", "from": "libatomic", "to": "libgcc", "width": 1}, {"arrows": "to", "from": "libavahi-client", "to": "avahi-dbus-daemon", "width": 1}, {"arrows": "to", "from": "libblkid", "to": "libuuid", "width": 1}, {"arrows": "to", "from": "libcap", "to": "libcap", "width": 1}, {"arrows": "to", "from": "libcap-ng", "to": "libcap-ng", "width": 1}, {"arrows": "to", "from": "libgnutls", "to": "libatomic", "width": 1}, {"arrows": "to", "from": "libgnutls", "to": "libgmp", "width": 1}, {"arrows": "to", "from": "libgnutls", "to": "libnettle", "width": 1}, {"arrows": "to", "from": "libedit", "to": "libncurses", "width": 1}, {"arrows": "to", "from": "libfuse", "to": "libpthread", "width": 1}, {"arrows": "to", "from": "libgcrypt", "to": "libgpg-error", "width": 1}, {"arrows": "to", "from": "libnettle", "to": "libgmp", "width": 1}, {"arrows": "to", "from": "libid3tag", "to": "zlib", "width": 1}, {"arrows": "to", "from": "libimobiledevice", "to": "libopenssl", "width": 1}, {"arrows": "to", "from": "libimobiledevice", "to": "libplist", "width": 1}, {"arrows": "to", "from": "libimobiledevice", "to": "libusbmuxd", "width": 1}, {"arrows": "to", "from": "libusbmuxd", "to": "libplist", "width": 1}, {"arrows": "to", "from": "libusbmuxd", "to": "libpthread", "width": 1}, {"arrows": "to", "from": "libusbmuxd", "to": "zlib", "width": 1}, {"arrows": "to", "from": "libip4tc", "to": "libxtables", "width": 1}, {"arrows": "to", "from": "libip6tc", "to": "libxtables", "width": 1}, {"arrows": "to", "from": "libiwinfo-lua", "to": "libiwinfo", "width": 1}, {"arrows": "to", "from": "libjpeg-turbo", "to": "libjpeg-turbo", "width": 1}, {"arrows": "to", "from": "libjson-script", "to": "libubox", "width": 1}, {"arrows": "to", "from": "liblucihttp", "to": "liblucihttp", "width": 1}, {"arrows": "to", "from": "liblucihttp-lua", "to": "liblucihttp", "width": 1}, {"arrows": "to", "from": "libmosquitto-ssl", "to": "libopenssl", "width": 1}, {"arrows": "to", "from": "libnftnl", "to": "libmnl", "width": 1}, {"arrows": "to", "from": "libopenssl-conf", "to": "libopenssl", "width": 1}, {"arrows": "to", "from": "libsqlite3", "to": "libpthread", "width": 1}, {"arrows": "to", "from": "libsqlite3", "to": "zlib", "width": 1}, {"arrows": "to", "from": "libtirpc", "to": "libpthread", "width": 1}, {"arrows": "to", "from": "libubus-lua", "to": "libubus", "width": 1}, {"arrows": "to", "from": "libuci-lua", "to": "libuci", "width": 1}, {"arrows": "to", "from": "libuclient", "to": "libubox", "width": 1}, {"arrows": "to", "from": "libudev-zero", "to": "libevdev", "width": 1}, {"arrows": "to", "from": "libusb-1.0", "to": "libpthread", "width": 1}, {"arrows": "to", "from": "libusb-1.0", "to": "librt", "width": 1}, {"arrows": "to", "from": "libustream-openssl", "to": "libopenssl", "width": 1}, {"arrows": "to", "from": "libustream-openssl", "to": "openssl", "width": 1}, {"arrows": "to", "from": "openssl", "to": "libopenssl", "width": 1}, {"arrows": "to", "from": "openssl", "to": "libopenssl-conf", "width": 1}, {"arrows": "to", "from": "libvorbis", "to": "libogg", "width": 1}, {"arrows": "to", "from": "libxml2", "to": "libpthread", "width": 1}, {"arrows": "to", "from": "libxml2", "to": "zlib", "width": 1}, {"arrows": "to", "from": "logd", "to": "libblobmsg-json", "width": 1}, {"arrows": "to", "from": "logd", "to": "librt", "width": 1}, {"arrows": "to", "from": "logd", "to": "libubox", "width": 1}, {"arrows": "to", "from": "logd", "to": "libubus", "width": 1}, {"arrows": "to", "from": "lua-cjson", "to": "lua", "width": 1}, {"arrows": "to", "from": "mapd", "to": "libmapd", "width": 1}, {"arrows": "to", "from": "mapd", "to": "wapp", "width": 1}, {"arrows": "to", "from": "minicom", "to": "libncurses", "width": 1}, {"arrows": "to", "from": "minidlna", "to": "libexif", "width": 1}, {"arrows": "to", "from": "minidlna", "to": "libflac", "width": 1}, {"arrows": "to", "from": "minidlna", "to": "libpthread", "width": 1}, {"arrows": "to", "from": "minidlna", "to": "libvorbis", "width": 1}, {"arrows": "to", "from": "miniupnpd", "to": "iptables", "width": 1}, {"arrows": "to", "from": "miniupnpd", "to": "libcap-ng", "width": 1}, {"arrows": "to", "from": "miniupnpd", "to": "libuuid", "width": 1}, {"arrows": "to", "from": "mosquitto-client-ssl", "to": "libmosquitto-ssl", "width": 1}, {"arrows": "to", "from": "mqtt-client", "to": "libjson-c", "width": 1}, {"arrows": "to", "from": "mtd", "to": "libubox", "width": 1}, {"arrows": "to", "from": "mtk-base-files", "to": "base-files", "width": 1}, {"arrows": "to", "from": "mtk-base-files", "to": "lua", "width": 1}, {"arrows": "to", "from": "mwan3", "to": "ipset", "width": 1}, {"arrows": "to", "from": "mwan3", "to": "iptables", "width": 1}, {"arrows": "to", "from": "mwan3", "to": "iptables-mod-conntrack-extra", "width": 1}, {"arrows": "to", "from": "mwan3", "to": "iptables-mod-ipopt", "width": 1}, {"arrows": "to", "from": "mwan3", "to": "jshn", "width": 1}, {"arrows": "to", "from": "ubus", "to": "libblobmsg-json", "width": 1}, {"arrows": "to", "from": "ubus", "to": "libubus", "width": 1}, {"arrows": "to", "from": "ubus", "to": "ubusd", "width": 1}, {"arrows": "to", "from": "ubusd", "to": "libblobmsg-json", "width": 1}, {"arrows": "to", "from": "ubusd", "to": "libubox", "width": 1}, {"arrows": "to", "from": "ntfs-3g", "to": "libfuse", "width": 1}, {"arrows": "to", "from": "ntfs-3g", "to": "libpthread", "width": 1}, {"arrows": "to", "from": "ntfs-3g-utils", "to": "libgcrypt", "width": 1}, {"arrows": "to", "from": "ntfs-3g-utils", "to": "libuuid", "width": 1}, {"arrows": "to", "from": "odhcp6c", "to": "libubox", "width": 1}, {"arrows": "to", "from": "omcproxy", "to": "libubox", "width": 1}, {"arrows": "to", "from": "omcproxy", "to": "libubus", "width": 1}, {"arrows": "to", "from": "openssl-util", "to": "libopenssl", "width": 1}, {"arrows": "to", "from": "openssl-util", "to": "libopenssl-conf", "width": 1}, {"arrows": "to", "from": "openvpn-easy-rsa", "to": "openssl-util", "width": 1}, {"arrows": "to", "from": "opkg", "to": "libpthread", "width": 1}, {"arrows": "to", "from": "opkg", "to": "libubox", "width": 1}, {"arrows": "to", "from": "opkg", "to": "uclient-fetch", "width": 1}, {"arrows": "to", "from": "uclient-fetch", "to": "libuclient", "width": 1}, {"arrows": "to", "from": "ppp-mod-pppol2tp", "to": "kmod", "width": 1}, {"arrows": "to", "from": "ppp-mod-pptp", "to": "resolveip", "width": 1}, {"arrows": "to", "from": "procd", "to": "jshn", "width": 1}, {"arrows": "to", "from": "procd", "to": "libblobmsg-json", "width": 1}, {"arrows": "to", "from": "procd", "to": "libjson-c", "width": 1}, {"arrows": "to", "from": "procd", "to": "libjson-script", "width": 1}, {"arrows": "to", "from": "procd", "to": "librt", "width": 1}, {"arrows": "to", "from": "procd", "to": "libubox", "width": 1}, {"arrows": "to", "from": "procd", "to": "libubus", "width": 1}, {"arrows": "to", "from": "procd", "to": "ubox", "width": 1}, {"arrows": "to", "from": "procd", "to": "ubus", "width": 1}, {"arrows": "to", "from": "procd", "to": "ubusd", "width": 1}, {"arrows": "to", "from": "qos-scripts", "to": "iptables", "width": 1}, {"arrows": "to", "from": "qos-scripts", "to": "iptables-mod-conntrack-extra", "width": 1}, {"arrows": "to", "from": "qos-scripts", "to": "iptables-mod-ipopt", "width": 1}, {"arrows": "to", "from": "qrencode", "to": "libqrencode", "width": 1}, {"arrows": "to", "from": "rpcd", "to": "libubox", "width": 1}, {"arrows": "to", "from": "rpcd", "to": "libubus", "width": 1}, {"arrows": "to", "from": "rpcd-mod-luci", "to": "libnl-tiny", "width": 1}, {"arrows": "to", "from": "rpcd-mod-luci", "to": "libubox", "width": 1}, {"arrows": "to", "from": "rpcd-mod-luci", "to": "libubus", "width": 1}, {"arrows": "to", "from": "rpcd-mod-luci", "to": "rpcd", "width": 1}, {"arrows": "to", "from": "rpcd-mod-rrdns", "to": "libubox", "width": 1}, {"arrows": "to", "from": "rpcd-mod-rrdns", "to": "libubus", "width": 1}, {"arrows": "to", "from": "rpcd-mod-rrdns", "to": "rpcd", "width": 1}, {"arrows": "to", "from": "speedtest-cli", "to": "libcurl", "width": 1}, {"arrows": "to", "from": "speedtest-cli", "to": "libexpat", "width": 1}, {"arrows": "to", "from": "sqlite3-cli", "to": "libedit", "width": 1}, {"arrows": "to", "from": "sqlite3-cli", "to": "libreadline", "width": 1}, {"arrows": "to", "from": "swconfig", "to": "libnl-tiny", "width": 1}, {"arrows": "to", "from": "swconfig", "to": "libuci", "width": 1}, {"arrows": "to", "from": "switch", "to": "libnl-tiny", "width": 1}, {"arrows": "to", "from": "sys-upgrade", "to": "luci", "width": 1}, {"arrows": "to", "from": "tc-mod-iptables", "to": "libxtables", "width": 1}, {"arrows": "to", "from": "tc-tiny", "to": "libmnl", "width": 1}, {"arrows": "to", "from": "tc-tiny", "to": "libxtables", "width": 1}, {"arrows": "to", "from": "tc-tiny", "to": "tc-mod-iptables", "width": 1}, {"arrows": "to", "from": "tcpdump", "to": "libpcap", "width": 1}, {"arrows": "to", "from": "uci", "to": "libuci", "width": 1}, {"arrows": "to", "from": "uhttpd", "to": "libblobmsg-json", "width": 1}, {"arrows": "to", "from": "uhttpd", "to": "libjson-c", "width": 1}, {"arrows": "to", "from": "uhttpd", "to": "libjson-script", "width": 1}, {"arrows": "to", "from": "uhttpd", "to": "libubox", "width": 1}, {"arrows": "to", "from": "uhttpd-mod-ubus", "to": "libblobmsg-json", "width": 1}, {"arrows": "to", "from": "uhttpd-mod-ubus", "to": "libubus", "width": 1}, {"arrows": "to", "from": "uhttpd-mod-ubus", "to": "uhttpd", "width": 1}, {"arrows": "to", "from": "urandom-seed", "to": "getrandom", "width": 1}, {"arrows": "to", "from": "urngd", "to": "libubox", "width": 1}, {"arrows": "to", "from": "usbmuxd", "to": "libimobiledevice", "width": 1}, {"arrows": "to", "from": "usbmuxd", "to": "libopenssl", "width": 1}, {"arrows": "to", "from": "usbmuxd", "to": "librt", "width": 1}, {"arrows": "to", "from": "usbmuxd", "to": "libusb", "width": 1}, {"arrows": "to", "from": "usbmuxd", "to": "libusbmuxd", "width": 1}, {"arrows": "to", "from": "usbutils", "to": "libpthread", "width": 1}, {"arrows": "to", "from": "usbutils", "to": "librt", "width": 1}, {"arrows": "to", "from": "usbutils", "to": "libusb", "width": 1}, {"arrows": "to", "from": "usbutils", "to": "usbids", "width": 1}, {"arrows": "to", "from": "util-linux", "to": "librt", "width": 1}, {"arrows": "to", "from": "wifidog", "to": "iptables-mod-extra", "width": 1}, {"arrows": "to", "from": "wifidog", "to": "iptables-mod-ipopt", "width": 1}, {"arrows": "to", "from": "wifidog", "to": "iptables-mod-nat-extra", "width": 1}, {"arrows": "to", "from": "wifidog", "to": "libpthread", "width": 1}, {"arrows": "to", "from": "wifimac-trackerd", "to": "libjson-c", "width": 1}, {"arrows": "to", "from": "xl2tpd", "to": "resolveip", "width": 1}]);
+
+                  nodeColors = {};
+                  allNodes = nodes.get({ returnType: "Object" });
+                  for (nodeId in allNodes) {
+                    nodeColors[nodeId] = allNodes[nodeId].color;
+                  }
+                  allEdges = edges.get({ returnType: "Object" });
+                  // adding nodes and edges to the graph
+                  data = {nodes: nodes, edges: edges};
+
+                  var options = {
+    "configure": {
+        "enabled": false
+    },
+    "edges": {
+        "color": {
+            "inherit": true
+        },
+        "smooth": {
+            "enabled": true,
+            "type": "dynamic"
+        }
+    },
+    "interaction": {
+        "dragNodes": true,
+        "hideEdgesOnDrag": false,
+        "hideNodesOnDrag": false
+    },
+    "physics": {
+        "enabled": true,
+        "forceAtlas2Based": {
+            "avoidOverlap": 0,
+            "centralGravity": 0.01,
+            "damping": 0.4,
+            "gravitationalConstant": -50,
+            "springConstant": 0.08,
+            "springLength": 100
+        },
+        "solver": "forceAtlas2Based",
+        "stabilization": {
+            "enabled": true,
+            "fit": true,
+            "iterations": 1000,
+            "onlyDynamicEdges": false,
+            "updateInterval": 50
+        }
+    }
+};
+
+                  
+
+
+                  
+
+                  network = new vis.Network(container, data, options);
+
+                  
+
+                  
+                    network.on("selectNode", neighbourhoodHighlight);
+                  
+
+                  
+
+
+                  
+                      network.on("stabilizationProgress", function(params) {
+                          document.getElementById('loadingBar').removeAttribute("style");
+                          var maxWidth = 496;
+                          var minWidth = 20;
+                          var widthFactor = params.iterations/params.total;
+                          var width = Math.max(minWidth,maxWidth * widthFactor);
+                          document.getElementById('bar').style.width = width + 'px';
+                          document.getElementById('text').innerHTML = Math.round(widthFactor*100) + '%';
+                      });
+                      network.once("stabilizationIterationsDone", function() {
+                          document.getElementById('text').innerHTML = '100%';
+                          document.getElementById('bar').style.width = '496px';
+                          document.getElementById('loadingBar').style.opacity = 0;
+                          // really clean the dom element
+                          setTimeout(function () {document.getElementById('loadingBar').style.display = 'none';}, 500);
+                      });
+                  
+
+                  return network;
+
+              }
+              drawGraph();
+        </script>
+    </body>
+</html>

@@ -1,0 +1,214 @@
+A postereg SQL instance has two databases with tables and schemas described below
+The server is local so HTTP requests are not required.
+
+client coded in Python using the psycopg3 and rew SQL commands (no ORM)
+
+Database 1: admindb
+Access URL: postgresql://ositech:Ositech430@localhost/admindb
+host="localhost"
+
+Table 1:  users
+Schema:
+#              Table "public.users"
+# Column  | Type | Collation | Nullable | Default 
+#---------+------+-----------+----------+---------
+# userid  | text |           | not null | 
+# email   | text |           | not null | 
+# role    | text |           | not null | 
+# project | text |           | not null | 
+#Indexes:
+#    "users_pkey" PRIMARY KEY, btree (userid)
+
+Table 2:  projects
+Schema:
+#            Table "public.projects"
+# Column | Type | Collation | Nullable | Default 
+#--------+------+-----------+----------+---------
+# dbname | text |           | not null | 
+# name   | text |           | not null | 
+# alias  | text |           | not null | 
+#Indexes:
+#    "projects_pkey" PRIMARY KEY, btree (dbname)
+#
+
+Database 2: exp2db
+Access URL: postgresql://ositech:Ositech430@localhost/exp2db
+host="localhost"
+
+Table 1: packages
+Schema:
+#                Table "public.packages"
+#   Column  |  Type   | Collation | Nullable | Default 
+# ----------+---------+-----------+----------+---------
+#  pkgname  | text    |           | not null | 
+#  version  | text    |           |          | 
+#  licenses | text    |           |          | 
+#  cpe      | text    |           |          | 
+#  flag     | integer |           |          | 
+#  comment  | text    |           |          | 
+# Indexes:
+#     "packages_pkey" PRIMARY KEY, btree (pkgname)
+# Referenced by:
+#     TABLE "cves" CONSTRAINT "cves_pkgname_fkey" FOREIGN KEY (pkgname) REFERENCES packages(pkgname)
+# 
+Table 2:  cves
+Schema:
+#                        Table "public.cves"
+#     Column    |       Type       | Collation | Nullable | Default 
+# --------------+------------------+-----------+----------+---------
+#  cveid        | text             |           |          | 
+#  pkgname      | text             |           |          | 
+#  basescore    | double precision |           |          | 
+#  baseseverity | text             |           |          | 
+#  attackvector | text             |           |          | 
+#  lastchanged  | text             |           |          | 
+#  state        | text             |           |          | 
+#  reason       | integer          |           |          | 
+#  comment      | text             |           |          | 
+# Foreign-key constraints:
+#     "cves_pkgname_fkey" FOREIGN KEY (pkgname) REFERENCES packages(pkgname)
+
+
+In Python using the psycopg3 and SQL commands create 2 separate but complementary CLI utilities.
+
+Utility 1: archivedDB.py
+Purpose: Archive each database including all tables and all data into csv files. Put the files in a newly crated directory that has a timestamp as part of the directory name Like:
+dbArchive-<timestamp>
+Show summary of work done at the end. Like files created, num of rows for each table
+
+Before starting to change anything in the database do the following:
+The following functionality is common between the two utilities:
+Do a survey of the current state of the databases showing the existence of each table and the count of the number of rows in each. It is possible that some or all tables or databases are missing. Show the survey results to the user and prompt to see if they wish to continue or abort the process.
+
+
+Utility 2: restoreDB.py
+An archive directory that contains previously archived csv files will be a required command line argument.
+Purpose: Install all the data from the csv files into the respective database tables
+Show summary of work done at the end. Like files inserted, num of rows for each table
+
+Before starting to change anything in the database do the survey of current state of the database as described above.
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+<pre>Based on the archivePrompt.txt document, here&apos;s a plan to build the two database utilities:
+
+  <b>Database Utilities Plan</b>
+
+  Architecture Overview
+
+  Two complementary CLI utilities for PostgreSQL database backup/restore:
+
+  <b>Utility 1: </b><font color="#B1B9F9"><b>archiveDB.py</b></font>
+  - Archives both databases (admindb, exp2db) to CSV files
+  - Creates timestamped directory: <font color="#B1B9F9">dbArchive-&lt;timestamp&gt;</font>
+  - Exports all tables with data preservation
+
+  <b>Utility 2: </b><font color="#B1B9F9"><b>restoreDB.py</b></font>
+  - Restores databases from archived CSV files
+  - Takes archive directory as command line argument
+  - Recreates database state from backup
+
+  Common Components
+
+  <b>Database Survey Module:</b>
+  - Check database connectivity
+  - Validate table existence
+  - Count rows in each table
+  - Display current state summary
+  - User confirmation prompt
+
+  <b>Database Configuration:</b>
+  - admindb: <font color="#B1B9F9">postgresql://ositech:Ositech430@localhost/admindb</font>
+    - Tables: users, projects
+  - exp2db: <font color="#B1B9F9">postgresql://ositech:Ositech430@localhost/exp2db</font>
+    - Tables: packages, cves
+
+  Implementation Plan
+
+  1. <b>Shared Database Survey Function</b>
+    - Connect to both databases
+    - Query table existence and row counts
+    - Format results for user review
+    - Handle missing databases/tables gracefully
+  2. <b>Archive Utility (archiveDB.py)</b>
+    - Create timestamped directory
+    - Export each table to CSV with headers
+    - Preserve data types and relationships
+    - Generate summary report
+  3. <b>Restore Utility (restoreDB.py)</b>
+    - Parse command line argument for archive directory
+    - Validate CSV files exist
+    - Clear existing data (with confirmation)
+    - Import CSV data maintaining referential integrity
+    - Generate summary report
+  4. <b>Error Handling</b>
+    - Database connection failures
+    - Missing tables/files
+    - Data integrity issues
+    - User cancellation
+
+The utilities will use psycopg3 for async database operations, maintain data integrity through proper foreign key handling, and provide
+comprehensive user feedback throughout the process.
+
+Does this plan insure that because of  Foreign-key constraints that for database exp2db that the packages table is installed before the cves   data.
+
+● Yes, you're absolutely correct. The current plan needs to explicitly address the foreign key constraint where cves.pkgname references
+  packages.pkgname.
+
+  For the restore utility (restoreDB.py), the implementation must ensure:
+
+  1. Table Creation Order: If recreating schema, create packages table before cves table
+  2. Data Import Order: Import packages data before cves data to satisfy the foreign key constraint
+  3. Dependency Handling: The restore process should follow this sequence:
+    - admindb: users → projects (no foreign keys between them)
+    - exp2db: packages → cves (cves depends on packages)
+
+  The plan should include a dependency-aware restore sequence:
+
+  Restore Order:
+  1. admindb.users
+  2. admindb.projects
+  3. exp2db.packages    # Must come before cves
+  4. exp2db.cves        # Depends on packages
+
+This ensures that when cves data is inserted, all referenced pkgname values already exist in the packages table, preventing foreign key  constraint violations.
+
+The archive utility doesn't need special ordering since it's just exporting existing data, but the restore utility is critical for maintaining  referential integrity.
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+● Summary
+
+  I've successfully built the two database utilities as specified:
+
+  ✅ Files Created:
+
+  - db_survey.py - Shared database survey functionality
+  - archiveDB.py - Archive utility with timestamped directories
+  - restoreDB.py - Restore utility with foreign key constraint handling
+  - README.md - Comprehensive usage documentation
+
+  ✅ Key Features Implemented:
+
+  Foreign Key Constraint Handling:
+  - Restore order: users → projects → packages → cves
+  - Critical path protection (packages must succeed before cves)
+  - Transaction safety with rollbacks
+
+  Safety & Validation:
+  - Database connectivity surveys before operations
+  - User confirmation prompts
+  - Archive directory validation
+  - Comprehensive error handling
+
+  User Experience:
+  - Detailed progress reporting with emojis
+  - Row count summaries for each table
+  - Timestamped archive directories (dbArchive-YYYYMMDD_HHMMSS)
+  - Metadata files for documentation
+
+  The utilities are ready to use and handle the existing database structure with 2,834 total rows across 4 tables, properly managing the foreign
+  key relationship between packages and cves tables.
+
+
+
+
+

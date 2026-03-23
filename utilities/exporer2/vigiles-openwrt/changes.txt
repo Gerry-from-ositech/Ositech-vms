@@ -1,0 +1,84 @@
+./vigiles-openwrt.py -b /home/gerry/OpenWRT21.02-Z8106 -o /home/gerry/vigiles-openwrt/output -I -M -D -k /home/gerry/OpenWRT21.02-Z8106/build_dir/target-aarch64_cortex-a53_musl/linux-mediatek_mt7981/linux-5.4.213/.config
+
+Changed modules
+modified:   lib/kernel_uboot.py
+modified:   lib/manifest.py
+modified:   lib/packages.py
+modified:   vigiles-openwrt.py
+
+diff --git a/vigiles-openwrt.py b/vigiles-openwrt.py
+index 7cbddbb..c90c13f 100755
+--- a/vigiles-openwrt.py
++++ b/vigiles-openwrt.py
+@@ -252,6 +252,11 @@ def collect_metadata(vgls):
+     if "linux" in vgls["packages"]:
+         dbg("Getting Kernel Info ...")
+         get_kernel_info(vgls)
++        
++        if vgls["packages"]["linux"]["cpe_id"] == 'unknown':
++            vgls["packages"]["linux"]["cpe_id"] =  f'cpe:2.3:o:linux:linux_kernel:{ vgls["packages"]["linux"]["version"]}' 
++            dbg(f'Set Linux cpe: {vgls["packages"]["linux"]["cpe_id"]}')
++        
+ 
+     dbg("Getting U-Boot Info ...")
+     get_uboot_info(vgls)
+diff --git a/lib/packages.py b/lib/packages.py
+index 32ec028..d1af993 100644
+--- a/lib/packages.py
++++ b/lib/packages.py
+@@ -191,6 +191,7 @@ def _get_pkg_make_info(pkgs, bdir):
+         pkgs[pkg]["cve_version"] = _get_pkg_cve_version(mk_info, bdir, makefile_dir)
+         pkgs[pkg]["package_supplier"] = PACKAGE_SUPPLIER
+         pkgs[pkg]["download_protocol"] = _get_pkg_dwld_proto(mk_info)
++        
+ 
+         for subpkg in subpkgs:
+             if subpkg != pkgs[pkg].get("name"):
+@@ -559,7 +560,7 @@ def get_pkg_checksums(vgls):
+ 
+     # remove makefile path
+     pkg_dict = _remove_makefile_from_pkg_data(pkg_dict)
+-
++    
+     return pkg_dict
+ 
+ 
+diff --git a/lib/manifest.py b/lib/manifest.py
+index 81f548c..a9fa946 100644
+--- a/lib/manifest.py
++++ b/lib/manifest.py
+@@ -52,7 +52,7 @@ def _init_manifest(vgls):
+ 
+     try:
+         _distro_version = (
+-            subprocess.check_output("git describe", cwd=vgls["bdir"], shell=True)
++            subprocess.check_output("git describe --tags", cwd=vgls["bdir"], shell=True)
+             .splitlines()[0]
+             .decode()
+         )
+diff --git a/lib/kernel_uboot.py b/lib/kernel_uboot.py
+index bab82bf..6c4eea8 100644
+--- a/lib/kernel_uboot.py
++++ b/lib/kernel_uboot.py
+@@ -64,6 +64,7 @@ def _get_kernel_dir(vgls):
+ 
+     toolchain_dir_name = _get_toolchain_dir_name(vgls)
+     toolchain_dir_path = os.path.join(build_dir, toolchain_dir_name)
++    dbg(f"toolchain_dir_path: {toolchain_dir_path}")
+     if not os.path.exists(toolchain_dir_path):
+         return ""
+ 
+@@ -457,8 +458,11 @@ def _get_uboot_download_location(vgls):
+ 
+ def get_kernel_info(vgls):
+     linux_dict = vgls["packages"]["linux"]
+-
+-    kdir = _get_kernel_dir(vgls)
++    
++    if vgls["kconfig"] and vgls["kconfig"] not in ['auto','none']:
++       kdir = os.path.dirname(vgls['kconfig'])
++    else:
++       kdir = _get_kernel_dir(vgls)
+     if not kdir:
+         warn("Kernel Config: Kernel Build directory not found.")
+         return None

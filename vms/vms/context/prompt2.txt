@@ -1,0 +1,155 @@
+setup  a hardcoded default Admin user defined as:
+defaultAdminUser = {
+  'userId': 'gsutton',
+  'email': 'gsutton@ositech.com',
+  'role': 'Admin'
+}
+Non admin users in the system any will have their records stored in the "admindb" database Table "users"
+When a userid is entered into the user id input element and a the login button is clicked its event handler 
+should execute the following logic:
+
+If the enterd string != 'gsutton':
+   Make backend call to fetch the user record by its userid from the backend database:
+   If a match is found the call returns data like:
+   [
+            {
+                 "userid": "string",
+                 "email": "string",
+                 "role": "string",
+                 "project": "string"
+          }
+   ]
+   If the entered text is not found in DB, indicate “Invalid Password, try again” in message area, 
+   set focus to input area.
+
+   If the query returned a user record from the database save this dict for later use continue
+   to project selection phase.
+Else if the entered string == 'gsutton' then the hardcoded admin user has been entered, continue to project selection phase.
+
+project select phase:
+
+The layout of the page will change. The userid input element and login button are replaced with a vertical clickable list of projects that the user is allowed to click on. Make this clickable but do not show as links. See Image #2
+
+To obtain the list of projects for the list, parse the  project alias names from the 'project' field in the user record.
+This field is a csv string like: 'alias1'  or  'alisa1,alias2,alias3' . Use the alias items to get the projects full name from the package_info's "name" value. Match the 'alias' with the 'name' and use the names in the project list. Not eif the hardcoded admin user 'gsutton' has been entered as the userid there is no 'project' field in its data record. This is bacuse the admin user can access
+all of the projects named in the package_info so in this case use all the 'name' field vaules in the project pick list.
+
+If the entered userid != 'gsutton' then parse the comma separated text into a list of alias names and check if the clicked-on project name’s alias can be found in the package_info list.
+If a match is found, then use the value of the 'dbname' value to test DB Connection. May have to add a function call to db.py to acomplish this. If the connection could not be made show an error message.
+If the DB connection test is succesfull then print(f"ready to register: user_mail: {user['email']}, role: {user['role']}, project : {project_alias}, dbname: {project_dbname}")"
+
+If the entered user id == 'gsutton' then print(f"ready to register: user_mail: {user['email']}, role: {user['role']}, project : {project_alias}, dbname: {project_dbname}")"
+------
+
+Add a new backend command register_user that will register the user with the backend. Like:
+ 
+ def register_user(user_mail, role, project, dbname)
+
+This data will be saved in a variable for use in the future. 
+After this function the home page will be loaded.
+Load the Home page passing in the following data
+The project Name string that was successfully selected
+The userid and user Role 
+
+The home page has three major elements that include
+1.  A navigation menu displayed left justified along the left side of the page. Some items have sub-items
+2.  A title label where the project name that was selected in the login page is displayed
+3.  An output window that takes up the ret of the page.
+
+The layout of these elements are shown in the 
+----------------------------------------------------------
+
+Note that the Admin item in the navigation menu should not be displayed unless the role of the user is 'Admin' .
+The 'Clear Output' menu item event handler clears any text that is in the output_window.
+The 'Logout' menu item event handler logs the user out of the system by making a backend call to logout which un-registers the user, allowing 
+another user to login and select the same project. Close out and clean up any session and reload the index page.
+All other menu items that are clicked on should display a message in the output_windows like: "option name: Not implemented\n"
+
+The output window is used to display messages that can be sent by other components. As each text message is sent with a trialing line feed '\n' the new text is appended to the current text. When the text exceeds the height of the window it auto-scrolls vertically and shows the scroll bar.
+
+-------------------------------------------------------------
+Analyze context file describing the PostgresSQL setup for this project in context/database_context.txt and Initialize a new CLAUDE.md file with codebase documentation.
+ 
+Make the font bold for all text in the navigation menu
+
+Make changes to user registation.
+- the way the registation data is formated - Dict  
+- how multible users are registered - List or Dict ?? - providing they access different projects 
+- registation should fail if the project is already in use
+     - response { 'status':'Failed',
+                  'msg': 'Project {project_name} in use by {user_email}'
+                }
+                  
+
+The logout should un-register the user and make the the project available.
+If the browser page or tab is closed, or when the entire browser is closed the event must be captured so
+that the user can be logged out of the backend.
+
+Enhance user managment by isolating project data and project related files:
+create directory for each project using project alias as dir name:
+                  ../proj_files/Explorer_II/
+                                  linux_components.json - renamed from original exp2_linux_components.json
+                                  nvd_response/
+                                  nvd_response_prev/
+                                  reports/
+                                       vulnReport_20250117-181016.html
+                                       module_dependency_graph.html
+                                       libs/
+                                  scan_history.json
+                                  current_scan_time
+                                  scan.log
+                              /proj_alias2/
+                              /proj_alias3/
+                              
+proj_alias1 = project alias with spaces replaced by '_'
+Explorer II = 
+TitanIII 5.4Kernel = TitanIII_5.4Kernel
+
+On the Home page the navigation menu has a sub-item "Show stats" which is a sub-item of "Show CVE Status"
+Change the onClick event handler to call a function like  "show_cve_stats()" shown below. Display the response
+from this function in the output window.
+
+This function imports get_cves_stats() functioon from db.py to make the database query and it
+imports the format_cves_stats_report() function to format the data for display in the output window.
+ '''
+ Python
+     def show_cve_stats(self):
+        """Get and display comprehensive CVE statistics."""
+        try:
+            import os
+
+            # Get statistics from database
+            stats = get_cves_stats(engine=project_engine)
+
+            # Format report with current date
+            current_date = datetime.now().strftime("%Y-%m-%d")
+
+            # Read last scan time from file if it exists
+            last_scan = 'Unknown'Show CVE Status->
+            if os.path.exists('current_scan_time'):
+                with open('current_scan_time') as fp:
+                    last_scan = fp.read().strip()
+
+            # Generate formatted report
+            report = format_cves_stats_report(stats, current_date, last_scan)
+
+            return report  # display in output window on Home page
+        except Exception as e:
+            return f"Error getting CVE statistics: {str(e)}\n"
+ '''
+ 
+Once tested do a stat report automaticly when the home page is first loaded
+
+Implement navigation menu item Admin->Manage Users
+User managment modal dialog - see desktop image 
+need to add DB delete functions delete all, delete single based on userid
+prevent duplicating userid
+check layout details and logic fome ovms React code
+
+Implement triage page - see rx_app.py.backup   - def test_page() -> rx.Component:
+Use image file to describe layout and functionality
+check db.py for nesessary database queries to populate projects and cves
+
+                    
+ Implement navigation menu   Show CVE Status->Show dependancies                 
+

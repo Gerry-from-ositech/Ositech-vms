@@ -1,0 +1,7 @@
+TODO
+For project managment if multiple projects are to be supported with
+each project in its own database we need an API used ro inform the backend
+what project is active and therefore which database to use.
+
+For the inital single project setup there is only one datbase (exp2db) to manage
+# if othe rprojects are added the backedn needs to know what database to use.

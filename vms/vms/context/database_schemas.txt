@@ -1,0 +1,68 @@
+A PostgresSQL database instance is running locally.
+The database details are described below as Python comments:
+
+#NOTE:  PostgreSQL table names, and other identifiers like column names, are case-sensitive if they are 
+# explicitly quoted with double quotes during creation. If they are created without 
+# double quotes, PostgreSQL converts them to lowercase.
+# You would then reference it as SELECT * FROM mytable; or SELECT * FROM MyTable; 
+# (because unquoted identifiers are folded to lowercase during query parsing). CREATE TABLE "MyTable" (id INT).
+#
+#
+# Current admindb Schema
+#admindb=# \d users
+#              Table "public.users"
+# Column  | Type | Collation | Nullable | Default 
+#---------+------+-----------+----------+---------
+# userid  | text |           | not null | 
+# email   | text |           | not null | 
+# role    | text |           | not null | 
+# project | text |           | not null | 
+#Indexes:
+#    "users_pkey" PRIMARY KEY, btree (userid)
+
+#admindb=# \d projects
+#            Table "public.projects"
+# Column | Type | Collation | Nullable | Default 
+#--------+------+-----------+----------+---------
+# dbname | text |           | not null | 
+# name   | text |           | not null | 
+# alias  | text |           | not null | 
+#Indexes:
+#    "projects_pkey" PRIMARY KEY, btree (dbname)
+#
+# Each Project will have its own database which will all have the same schema
+# as described below.
+#
+# Current database for Explorer II 
+# Current exp2db Schema
+# exp2db=# \d packages
+#                Table "public.packages"
+#   Column  |  Type   | Collation | Nullable | Default 
+# ----------+---------+-----------+----------+---------
+#  pkgname  | text    |           | not null | 
+#  version  | text    |           |          | 
+#  licenses | text    |           |          | 
+#  cpe      | text    |           |          | 
+#  flag     | integer |           |          | 
+#  comment  | text    |           |          | 
+# Indexes:
+#     "packages_pkey" PRIMARY KEY, btree (pkgname)
+# Referenced by:
+#     TABLE "cves" CONSTRAINT "cves_pkgname_fkey" FOREIGN KEY (pkgname) REFERENCES packages(pkgname)
+# 
+# exp2db=# \d cves
+#                        Table "public.cves"
+#     Column    |       Type       | Collation | Nullable | Default 
+# --------------+------------------+-----------+----------+---------
+#  cveid        | text             |           |          | 
+#  pkgname      | text             |           |          | 
+#  basescore    | double precision |           |          | 
+#  baseseverity | text             |           |          | 
+#  attackvector | text             |           |          | 
+#  lastchanged  | text             |           |          | 
+#  state        | text             |           |          | 
+#  reason       | integer          |           |          | 
+#  comment      | text             |           |          | 
+# Foreign-key constraints:
+#     "cves_pkgname_fkey" FOREIGN KEY (pkgname) REFERENCES packages(pkgname)
+

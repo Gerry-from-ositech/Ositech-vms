@@ -1,0 +1,12 @@
+Defining the index page of a new application this inital page is the login page with the same layout as Image #1
+
+The login page  allows the user to login to the application, select the project to be worked on and proceed to the home page
+This page is made up of the following elements all of which are horizontally centered on the page
+1   Logo use ositech-logo-192x192.png
+2   App name and version -<h1 bold font Use text "Vulnerability Managment System Ver. 1.0.0"
+3   Message area
+4   Input text for userid with place holder "Enter User ID"
+5   Login Button.
+
+This is the original state of the page. Its content will change after a login is attempted.
+

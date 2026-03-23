@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(reflex run 2>&1)"
+    ]
+  }
+}

@@ -1,0 +1,34 @@
+Instead of creating the cve_detail_modal component when a Table row is double clicked, there should be one of three different models which get created depending 
+on the CVE State. In each case the drag bar content and format and the "Save" and "Skip" buttons are the same as the cve_detail_modal but other components will be different.
+If CVE State = "Unfixed" then create the UnfixedCVEModal dialog
+If CVE State = "Filtered" then create the FilterdCVEModal dialog
+If CVE State = "Fixed" then create the FixedCVEModal dialog
+
+After this cve_detail_modal should not be needed.
+
+For the UnfixedCVEModal dialog add the following components:
+A fieldset of 3 horizontal radio buttons that provide Filter options for the data
+legend: "Filter Options"
+Radio lables on the right include "Set Not Applicable",  "Set Low Risk" and "Other Reason"
+To the right of the fieldset put a button labeled "Set as Fixed"
+
+Below the above elements there is a conditional row of two elemnts that should only be rendered if the package name is "linux"
+These elements are an input text area and on its left a button labled "Lookup" which is disabled by default.
+The single line input area should take up all the dialogs width except for the button and should have a placeholder "Enter file path..."
+ 
+The next row of components consist of a left justified label "Comment:" in bold font and a right justified button labeled "Clear" 
+Below the above components render a multi-line input textarea that run the full width of the dialog and is high enough to hold four lines
+of text.
+
+Refer to [Image #1] for mock up  which includes the optional linux related elements input textarea and Lookup button 
+
+Implimnt Skip logic by changing the Skip button click handler (for all of the modal dialogs). When the Skip button is clicked skip to the next row in the table, make it the active row by highlighting it, load the row data and set the apporpiate elements in the drag bar and copy the rows comment text if any into the comment text area. Handle the case when the next row to skip to is not visable, scroll the tbody so the current selected active row is visable. Handle the case when there is no next row to skip to, in this case close the dialog.
+
+For the unfixed_cvd_modal set a local varibale to its defulat state, an emty string. Clicking on any Filter options radio button should set new_state to the "Unfixed". Clicking on the "Set as Fixed" button should set new_state = "Fixed". In  addition selecting a radio button will also have an action:
+Select  "Set Not ApplicaFormat the filterd_cve_modal as shown in the Imageble" set the Comment text area with the string "N/A the package or package option is not used" and enable the "Save" button. Set focus to comment input text area.
+Select "Set Low Risk"  set the Comment text area with the string "Low probability, low risk, exploit unlikely" and enable the "Save" button set focus to comment input text area.
+Select "Other Reason"  and enable the "Save" button set focus to comment input text area.
+
+
+
+Format the filterd_cve_modal as shown in the Image.  

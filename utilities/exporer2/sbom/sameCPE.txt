@@ -1,0 +1,42 @@
+It is possible that multiple components in the SBOM have the same cpe id. This is handled in the buildExp2Sbom.py app. To handle this condition at run OVMS runtime the samecpe.csv file is created so multiple cpe packages do
+not show up in the ovms database. This cve file has a header with two columns "pkgname,pkglist"
+
+Before building either file find the package groups that have the same cpe (more than one package can have the same cpe). These packages also have the same licence and version data. From the group of comportments with the same
+cpe create only one row for packageDBdata.csv using the cve_product as the pkgname value.
+
+The rest of the group of packages with the same cpe should have all their pkgname values put in a csv string and along with the cvd_product used as pkgname for a row added to the samecpe.csv file.
+
+The components in the SBOM should not be changed so it will have all the components. The packageDBdata.csv file
+will only have components with a unique cpe. The samecpe.csv file will contain rows that have the cve_product value 
+in the pkgname column and a csv text list in the "pkglist" column.
+
+
+In summary, while technically distinct components exist within the overall iptables framework, the use of a single CPE ID across them is a data management/standardization issue within vulnerability databases and scanning tools, where a single product identifier is used for the entire suite. 
+
+To handle multiple components with the same CPE a new Table "samecpe" is created in the ovms database and
+only one package entry with the cpe is entered into the packageDBdata.csv file and thus the ovms database.
+
+the cve_product is taken as the pkgName in the packages database table
+the related packages with the same cpe are kept in a different table of the database
+
+Table sameCPE TBD:
+
+Create new Table "samecpe" to hold pkgnames that have the same cpe
+
+ exp2db=# \d samecpe
+#                Table "public.packages"
+#   Column  |  Type   | Collation | Nullable | Default 
+# ----------+---------+-----------+----------+---------
+#  pkgname  | text    |           | not null | 
+#  pkglist  | text    |           |          | 
+#
+# Indexes:
+#     "samecpe_pkey" PRIMARY KEY, btree (pkgname)
+# Referenced by:
+#     TABLE "cves" CONSTRAINT "cves_pkgname_fkey" FOREIGN KEY (pkgname) REFERENCES samecpe(pkgname)
+# 
+
+
+pkglist field is a csv list of packages that have the same cpe
+
+

@@ -1,0 +1,2163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dependency Graph - MediaTek SBOM</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        h1 {
+            color: #333;
+        }
+        .info {
+            background: white;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .package {
+            background: white;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            border-left: 4px solid #4CAF50;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .package-name {
+            font-weight: bold;
+            color: #2196F3;
+            font-size: 1.1em;
+        }
+        .package-version {
+            color: #666;
+            font-size: 0.9em;
+        }
+        .dependencies {
+            margin-top: 10px;
+            padding-left: 20px;
+        }
+        .dep-type {
+            font-weight: bold;
+            margin-top: 8px;
+        }
+        .runtime {
+            color: #4CAF50;
+        }
+        .build {
+            color: #FF9800;
+        }
+        .dep-list {
+            list-style: none;
+            padding-left: 20px;
+        }
+        .dep-list li {
+            margin: 3px 0;
+        }
+        .dep-list li:before {
+            content: "→ ";
+            color: #999;
+        }
+        .search-box {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 20px;
+            font-size: 16px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+        }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .stat-card {
+            background: white;
+            padding: 15px;
+            border-radius: 5px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #2196F3;
+        }
+        .stat-label {
+            color: #666;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <h1>MediaTek SBOM Dependency Graph</h1>
+
+    <div class="info">
+        <p><strong>Generated:</strong> 2025-11-04 14:51:57 UTC</p>
+        <p><strong>Total Packages:</strong> 247</p>
+    </div>
+
+    <div class="stats">
+        <div class="stat-card">
+            <div class="stat-value">247</div>
+            <div class="stat-label">Total Packages</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" id="total-runtime-deps">0</div>
+            <div class="stat-label">Runtime Dependencies</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" id="total-build-deps">0</div>
+            <div class="stat-label">Build Dependencies</div>
+        </div>
+    </div>
+
+    <input type="text" class="search-box" id="search" placeholder="Search packages...">
+
+    <div id="packages-container"></div>
+
+    <script>
+        const graphData = {
+  "1905daemon": {
+    "version": "z8106-v1.0.1.sub2",
+    "runtime_deps": [
+      "ip-bridge",
+      "libnl-tiny",
+      "wapp"
+    ],
+    "build_deps": [],
+    "license": "unknown"
+  },
+  "8021xd": {
+    "version": "z8106-v1.0.1.sub2",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "unknown"
+  },
+  "arp-scan": {
+    "version": "1.9.7",
+    "runtime_deps": [
+      "libpcap"
+    ],
+    "build_deps": [],
+    "license": "GPL-3.0-or-later"
+  },
+  "at-cmd": {
+    "version": "z8106-v1.0.1.sub2",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "unknown"
+  },
+  "ated-ext": {
+    "version": "z8106-v1.0.1.sub2",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "unknown"
+  },
+  "attr": {
+    "version": "2.4.48",
+    "runtime_deps": [
+      "libattr"
+    ],
+    "build_deps": [],
+    "license": "unknown"
+  },
+  "avahi-dbus-daemon": {
+    "version": "0.8",
+    "runtime_deps": [
+      "libavahi-dbus-support",
+      "libdaemon",
+      "libexpat",
+      "librt"
+    ],
+    "build_deps": [],
+    "license": "LGPL-2.1-or-later"
+  },
+  "awscred": {
+    "version": "z8106-v1.0.1.sub2",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "unknown"
+  },
+  "base-files": {
+    "version": "z8106-v1.0.1.sub2",
+    "runtime_deps": [
+      "fstools",
+      "fwtool",
+      "jsonfilter",
+      "libc",
+      "netifd",
+      "openwrt-keyring",
+      "ubi-utils",
+      "usign"
+    ],
+    "build_deps": [],
+    "license": "GPL-2.0"
+  },
+  "block-mount": {
+    "version": "2021-01-04-c53b1882",
+    "runtime_deps": [
+      "libblobmsg-json",
+      "libfstools-bootparam",
+      "libjson-c",
+      "libubox",
+      "libuci",
+      "ubox"
+    ],
+    "build_deps": [
+      "util-linux"
+    ],
+    "license": "GPL-2.0"
+  },
+  "blockd": {
+    "version": "2021-01-04-c53b1882",
+    "runtime_deps": [
+      "block-mount",
+      "fstools",
+      "libblobmsg-json",
+      "libjson-c",
+      "libubus"
+    ],
+    "build_deps": [
+      "util-linux"
+    ],
+    "license": "GPL-2.0"
+  },
+  "busybox": {
+    "version": "1.33.2",
+    "runtime_deps": [
+      "jsonfilter",
+      "libpam"
+    ],
+    "build_deps": [
+      "libpam"
+    ],
+    "license": "GPL-2.0-or-later"
+  },
+  "ca-bundle": {
+    "version": "20210119",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "unknown"
+  },
+  "ca-certificates": {
+    "version": "20210119",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "unknown"
+  },
+  "cgi-io": {
+    "version": "2022-08-10-901b0f04",
+    "runtime_deps": [
+      "libubox",
+      "libubus"
+    ],
+    "build_deps": [],
+    "license": "GPL-2.0-or-later"
+  },
+  "chat": {
+    "version": "2.4.8",
+    "runtime_deps": [],
+    "build_deps": [
+      "libpcap"
+    ],
+    "license": "BSD-4-Clause"
+  },
+  "cjson": {
+    "version": "1.7.14",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "MIT"
+  },
+  "comgt": {
+    "version": "0.32",
+    "runtime_deps": [
+      "chat"
+    ],
+    "build_deps": [],
+    "license": "GPL-2.0+"
+  },
+  "connectivity-check": {
+    "version": "z8106-v1.0.1.sub2",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "unknown"
+  },
+  "conntrack": {
+    "version": "1.4.6",
+    "runtime_deps": [
+      "libnetfilter-conntrack",
+      "libnetfilter-cthelper",
+      "libnetfilter-cttimeout",
+      "libnetfilter-queue"
+    ],
+    "build_deps": [
+      "libtirpc"
+    ],
+    "license": "GPL-2.0-or-later"
+  },
+  "curl": {
+    "version": "7.83.1",
+    "runtime_deps": [
+      "libcurl"
+    ],
+    "build_deps": [],
+    "license": "MIT"
+  },
+  "data-usage": {
+    "version": "z8106-v1.0.1.sub2",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "unknown"
+  },
+  "datconf": {
+    "version": "z8106-v1.0.1.sub2",
+    "runtime_deps": [
+      "kvcedit"
+    ],
+    "build_deps": [],
+    "license": "unknown"
+  },
+  "datconf-lua": {
+    "version": "z8106-v1.0.1.sub2",
+    "runtime_deps": [
+      "datconf"
+    ],
+    "build_deps": [],
+    "license": "unknown"
+  },
+  "dbus": {
+    "version": "1.13.12",
+    "runtime_deps": [
+      "libdbus",
+      "libexpat"
+    ],
+    "build_deps": [],
+    "license": "AFL-2.1"
+  },
+  "debuglogd": {
+    "version": "2020-10-25-9ef88681",
+    "runtime_deps": [
+      "libblobmsg-json",
+      "librt",
+      "libubox",
+      "libubus"
+    ],
+    "build_deps": [],
+    "license": "GPL-2.0"
+  },
+  "device": {
+    "version": "z8106-v1.0.1.sub2",
+    "runtime_deps": [
+      "libjson-c"
+    ],
+    "build_deps": [],
+    "license": "unknown"
+  },
+  "dnsmasq": {
+    "version": "2.85",
+    "runtime_deps": [
+      "libubus"
+    ],
+    "build_deps": [],
+    "license": "GPL-2.0"
+  },
+  "dropbear": {
+    "version": "2020.81",
+    "runtime_deps": [
+      "zlib"
+    ],
+    "build_deps": [],
+    "license": "MIT"
+  },
+  "ethtool": {
+    "version": "5.10",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "GPL-2.0"
+  },
+  "firewall": {
+    "version": "2021-03-23-61db17ed",
+    "runtime_deps": [
+      "libubox",
+      "libubus",
+      "libuci",
+      "libxtables"
+    ],
+    "build_deps": [],
+    "license": "ISC"
+  },
+  "fstools": {
+    "version": "2021-01-04-c53b1882",
+    "runtime_deps": [
+      "libfstools-bootparam",
+      "librt",
+      "ubi-utils",
+      "ubox"
+    ],
+    "build_deps": [
+      "util-linux"
+    ],
+    "license": "GPL-2.0"
+  },
+  "fwdd": {
+    "version": "z8106-v1.0.1.sub2",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "unknown"
+  },
+  "fwtool": {
+    "version": "2019-11-12-8f7fe925",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "GPL-2.0"
+  },
+  "getrandom": {
+    "version": "2020-10-25-9ef88681",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "GPL-2.0"
+  },
+  "gps-capture": {
+    "version": "z8106-v1.0.1.sub2",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "unknown"
+  },
+  "gps-track": {
+    "version": "z8106-v1.0.1.sub2",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "unknown"
+  },
+  "gpsd": {
+    "version": "3.23",
+    "runtime_deps": [
+      "libusb"
+    ],
+    "build_deps": [],
+    "license": "BSD-3-Clause"
+  },
+  "gpsd-clients": {
+    "version": "3.23",
+    "runtime_deps": [
+      "libncurses"
+    ],
+    "build_deps": [],
+    "license": "BSD-3-Clause"
+  },
+  "gpsd-utils": {
+    "version": "3.23",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "BSD-3-Clause"
+  },
+  "handle-event": {
+    "version": "z8106-v1.0.1.sub2",
+    "runtime_deps": [
+      "libjson-c"
+    ],
+    "build_deps": [],
+    "license": "unknown"
+  },
+  "interface-uptime": {
+    "version": "z8106-v1.0.1.sub2",
+    "runtime_deps": [
+      "libjson-c"
+    ],
+    "build_deps": [],
+    "license": "unknown"
+  },
+  "ip-bridge": {
+    "version": "5.11.0",
+    "runtime_deps": [
+      "libmnl",
+      "libnl-tiny"
+    ],
+    "build_deps": [
+      "iptables"
+    ],
+    "license": "GPL-2.0"
+  },
+  "ip-tiny": {
+    "version": "5.11.0",
+    "runtime_deps": [
+      "libmnl",
+      "libnl-tiny"
+    ],
+    "build_deps": [
+      "iptables"
+    ],
+    "license": "GPL-2.0"
+  },
+  "ip6tables": {
+    "version": "1.8.7",
+    "runtime_deps": [
+      "iptables",
+      "kmod"
+    ],
+    "build_deps": [],
+    "license": "GPL-2.0"
+  },
+  "iperf": {
+    "version": "2.0.13",
+    "runtime_deps": [
+      "libpthread"
+    ],
+    "build_deps": [],
+    "license": "BSD-3-Clause"
+  },
+  "iperf3": {
+    "version": "3.10.1",
+    "runtime_deps": [
+      "libopenssl"
+    ],
+    "build_deps": [],
+    "license": "BSD-3-Clause"
+  },
+  "ipset": {
+    "version": "7.6",
+    "runtime_deps": [
+      "libmnl"
+    ],
+    "build_deps": [],
+    "license": "GPL-2.0"
+  },
+  "iptables": {
+    "version": "1.8.7",
+    "runtime_deps": [
+      "iptables"
+    ],
+    "build_deps": [],
+    "license": "GPL-2.0"
+  },
+  "iptables-mod-conntrack-extra": {
+    "version": "1.8.7",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "GPL-2.0"
+  },
+  "iptables-mod-extra": {
+    "version": "1.8.7",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "GPL-2.0"
+  },
+  "iptables-mod-ipopt": {
+    "version": "1.8.7",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "GPL-2.0"
+  },
+  "iptables-mod-ipsec": {
+    "version": "1.8.7",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "GPL-2.0"
+  },
+  "iptables-mod-nat-extra": {
+    "version": "1.8.7",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "GPL-2.0"
+  },
+  "iw": {
+    "version": "5.9",
+    "runtime_deps": [
+      "libnl-tiny"
+    ],
+    "build_deps": [],
+    "license": "GPL-2.0"
+  },
+  "iwinfo": {
+    "version": "2022-04-26-dc6847eb",
+    "runtime_deps": [
+      "libiwinfo"
+    ],
+    "build_deps": [],
+    "license": "GPL-2.0"
+  },
+  "jshn": {
+    "version": "2021-05-16-b14c4688",
+    "runtime_deps": [
+      "libblobmsg-json",
+      "libjson-c",
+      "libubox"
+    ],
+    "build_deps": [
+      "lua"
+    ],
+    "license": "ISC"
+  },
+  "json4lua": {
+    "version": "0.9.54",
+    "runtime_deps": [
+      "lua",
+      "luasocket"
+    ],
+    "build_deps": [],
+    "license": "MIT"
+  },
+  "jsonfilter": {
+    "version": "2018-02-04-c7e938d6",
+    "runtime_deps": [
+      "libjson-c",
+      "libubox"
+    ],
+    "build_deps": [],
+    "license": "ISC"
+  },
+  "kmod": {
+    "version": "27",
+    "runtime_deps": [
+      "zlib"
+    ],
+    "build_deps": [],
+    "license": "LGPL-2.1-or-later"
+  },
+  "ksmbd-server": {
+    "version": "3.4.5",
+    "runtime_deps": [
+      "libnl-core",
+      "libnl-genl"
+    ],
+    "build_deps": [],
+    "license": "GPL-2.0-or-later"
+  },
+  "kvcedit": {
+    "version": "z8106-v1.0.1.sub2",
+    "runtime_deps": [
+      "libkvcutil"
+    ],
+    "build_deps": [],
+    "license": "unknown"
+  },
+  "libatomic": {
+    "version": "z8106-v1.0.1.sub2",
+    "runtime_deps": [
+      "libgcc"
+    ],
+    "build_deps": [],
+    "license": "GPL-3.0-with-GCC-exception"
+  },
+  "libattr": {
+    "version": "2.4.48",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "unknown"
+  },
+  "libavahi-client": {
+    "version": "0.8",
+    "runtime_deps": [
+      "avahi-dbus-daemon"
+    ],
+    "build_deps": [],
+    "license": "LGPL-2.1-or-later"
+  },
+  "libavahi-dbus-support": {
+    "version": "0.8",
+    "runtime_deps": [
+      "dbus"
+    ],
+    "build_deps": [],
+    "license": "LGPL-2.1-or-later"
+  },
+  "libblkid": {
+    "version": "2.36.1",
+    "runtime_deps": [
+      "libuuid"
+    ],
+    "build_deps": [],
+    "license": "GPL-2.0"
+  },
+  "libblobmsg-json": {
+    "version": "2021-05-16-b14c4688",
+    "runtime_deps": [
+      "libjson-c",
+      "libubox"
+    ],
+    "build_deps": [
+      "lua"
+    ],
+    "license": "ISC"
+  },
+  "libbz2": {
+    "version": "1.0.8",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "bzip2-1.0.8"
+  },
+  "libc": {
+    "version": "z8106-v1.0.1.sub2",
+    "runtime_deps": [
+      "libgcc"
+    ],
+    "build_deps": [],
+    "license": "GPL-3.0-with-GCC-exception"
+  },
+  "libcap": {
+    "version": "2.43",
+    "runtime_deps": [
+      "libcap"
+    ],
+    "build_deps": [],
+    "license": "GPL-2.0-only"
+  },
+  "libcap-ng": {
+    "version": "0.8.1",
+    "runtime_deps": [
+      "libcap-ng"
+    ],
+    "build_deps": [],
+    "license": "GPL-2.0-or-later,LGPL-2.1-or-later"
+  },
+  "libcares": {
+    "version": "1.17.2",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "MIT"
+  },
+  "libcurl": {
+    "version": "7.83.1",
+    "runtime_deps": [
+      "libgnutls",
+      "libmbedtls",
+      "libopenssl",
+      "libwolfssl"
+    ],
+    "build_deps": [],
+    "license": "MIT"
+  },
+  "libdaemon": {
+    "version": "0.14",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "unknown"
+  },
+  "libdbus": {
+    "version": "1.13.12",
+    "runtime_deps": [
+      "libpthread"
+    ],
+    "build_deps": [],
+    "license": "AFL-2.1"
+  },
+  "libedit": {
+    "version": "20210419-3.1",
+    "runtime_deps": [
+      "libncurses"
+    ],
+    "build_deps": [],
+    "license": "BSD-3-Clause"
+  },
+  "libevdev": {
+    "version": "1.12.0",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "MIT"
+  },
+  "libexif": {
+    "version": "0.6.22",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "LGPL-2.1"
+  },
+  "libexpat": {
+    "version": "2.2.10",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "MIT"
+  },
+  "libffmpeg-audio-dec": {
+    "version": "4.3.4",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "LGPL-2.1-or-later,GPL-2.0-or-later,LGPL-3.0-or-later"
+  },
+  "libflac": {
+    "version": "1.3.3",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "GFDL-1.2,GPL-2,LGPL-2.1,BSD-3-Clause"
+  },
+  "libfstools-bootparam": {
+    "version": "2021-01-04-c53b1882",
+    "runtime_deps": [],
+    "build_deps": [
+      "util-linux"
+    ],
+    "license": "GPL-2.0"
+  },
+  "libfuse": {
+    "version": "2.9.9",
+    "runtime_deps": [
+      "libpthread"
+    ],
+    "build_deps": [],
+    "license": "unknown"
+  },
+  "libgcc": {
+    "version": "8.4.0",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "unknown"
+  },
+  "libgcrypt": {
+    "version": "1.8.7",
+    "runtime_deps": [
+      "libgpg-error"
+    ],
+    "build_deps": [],
+    "license": "unknown"
+  },
+  "libgmp": {
+    "version": "6.2.1",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "GPL-2.0-or-later"
+  },
+  "libgnutls": {
+    "version": "3.7.1",
+    "runtime_deps": [
+      "libatomic",
+      "libgmp",
+      "libnettle"
+    ],
+    "build_deps": [],
+    "license": "LGPL-2.1-or-later"
+  },
+  "libgpg-error": {
+    "version": "1.45",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "LGPL-2.1-or-later"
+  },
+  "libid3tag": {
+    "version": "0.15.1b",
+    "runtime_deps": [
+      "zlib"
+    ],
+    "build_deps": [],
+    "license": "GPL-2"
+  },
+  "libimobiledevice": {
+    "version": "1.3.0",
+    "runtime_deps": [
+      "libopenssl",
+      "libplist",
+      "libusbmuxd"
+    ],
+    "build_deps": [],
+    "license": "LGPL-2.1-or-later"
+  },
+  "libip4tc": {
+    "version": "1.8.7",
+    "runtime_deps": [
+      "libxtables"
+    ],
+    "build_deps": [],
+    "license": "GPL-2.0"
+  },
+  "libip6tc": {
+    "version": "1.8.7",
+    "runtime_deps": [
+      "libxtables"
+    ],
+    "build_deps": [],
+    "license": "GPL-2.0"
+  },
+  "libipset": {
+    "version": "7.6",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "GPL-2.0"
+  },
+  "libiwinfo": {
+    "version": "2022-04-26-dc6847eb",
+    "runtime_deps": [
+      "libiwinfo-data",
+      "libnl-tiny",
+      "libubus",
+      "libuci"
+    ],
+    "build_deps": [],
+    "license": "GPL-2.0"
+  },
+  "libiwinfo-data": {
+    "version": "2022-04-26-dc6847eb",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "GPL-2.0"
+  },
+  "libiwinfo-lua": {
+    "version": "2022-04-26-dc6847eb",
+    "runtime_deps": [
+      "libiwinfo"
+    ],
+    "build_deps": [],
+    "license": "GPL-2.0"
+  },
+  "libjpeg-turbo": {
+    "version": "2.0.6",
+    "runtime_deps": [
+      "libjpeg-turbo"
+    ],
+    "build_deps": [],
+    "license": "BSD-3-Clause,IJG,zlib"
+  },
+  "libjson-c": {
+    "version": "0.15",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "MIT"
+  },
+  "libjson-script": {
+    "version": "2021-05-16-b14c4688",
+    "runtime_deps": [
+      "libubox"
+    ],
+    "build_deps": [
+      "lua"
+    ],
+    "license": "ISC"
+  },
+  "libkvcutil": {
+    "version": "z8106-v1.0.1.sub2",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "unknown"
+  },
+  "liblucihttp": {
+    "version": "2021-06-11-3dc89af4",
+    "runtime_deps": [
+      "liblucihttp"
+    ],
+    "build_deps": [],
+    "license": "ISC"
+  },
+  "liblucihttp-lua": {
+    "version": "2021-06-11-3dc89af4",
+    "runtime_deps": [
+      "liblucihttp"
+    ],
+    "build_deps": [],
+    "license": "ISC"
+  },
+  "liblz4": {
+    "version": "1.9.3",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "unknown"
+  },
+  "liblzo": {
+    "version": "2.10",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "GPL-2.0-or-later"
+  },
+  "libmapd": {
+    "version": "z8106-v1.0.1.sub2",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "unknown"
+  },
+  "libmbedtls": {
+    "version": "2.16.12",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "GPL-2.0-or-later"
+  },
+  "libmnl": {
+    "version": "1.0.4",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "LGPL-2.1+"
+  },
+  "libmosquitto-ssl": {
+    "version": "2.0.13",
+    "runtime_deps": [
+      "libopenssl"
+    ],
+    "build_deps": [],
+    "license": "EPL-2.0"
+  },
+  "libncurses": {
+    "version": "6.2",
+    "runtime_deps": [
+      "terminfo"
+    ],
+    "build_deps": [],
+    "license": "MIT"
+  },
+  "libnetfilter-conntrack": {
+    "version": "1.0.8",
+    "runtime_deps": [
+      "libmnl",
+      "libnfnetlink"
+    ],
+    "build_deps": [],
+    "license": "GPL-2.0-or-later"
+  },
+  "libnetfilter-cthelper": {
+    "version": "1.0.0",
+    "runtime_deps": [
+      "libmnl"
+    ],
+    "build_deps": [],
+    "license": "GPL-2.0+"
+  },
+  "libnetfilter-cttimeout": {
+    "version": "1.0.0",
+    "runtime_deps": [
+      "libmnl"
+    ],
+    "build_deps": [],
+    "license": "GPL-2.0+"
+  },
+  "libnetfilter-queue": {
+    "version": "1.0.5",
+    "runtime_deps": [
+      "libmnl",
+      "libnfnetlink"
+    ],
+    "build_deps": [],
+    "license": "GPL-2.0-or-later"
+  },
+  "libnettle": {
+    "version": "3.6",
+    "runtime_deps": [
+      "libgmp"
+    ],
+    "build_deps": [],
+    "license": "GPL-2.0-or-later"
+  },
+  "libnfnetlink": {
+    "version": "1.0.1",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "GPL-2.0+"
+  },
+  "libnftnl": {
+    "version": "1.1.8",
+    "runtime_deps": [
+      "libmnl"
+    ],
+    "build_deps": [],
+    "license": "GPL-2.0-or-later"
+  },
+  "libnghttp2": {
+    "version": "1.43.0",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "MIT"
+  },
+  "libnl-core": {
+    "version": "3.5.0",
+    "runtime_deps": [
+      "libpthread"
+    ],
+    "build_deps": [],
+    "license": "LGPL-2.1"
+  },
+  "libnl-genl": {
+    "version": "3.5.0",
+    "runtime_deps": [
+      "libnl-core"
+    ],
+    "build_deps": [],
+    "license": "LGPL-2.1"
+  },
+  "libnl-tiny": {
+    "version": "2020-08-05-c291088f",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "LGPL-2.1"
+  },
+  "libogg": {
+    "version": "1.3.4",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "BSD-3-Clause"
+  },
+  "libopenssl": {
+    "version": "1.1.1q",
+    "runtime_deps": [
+      "zlib"
+    ],
+    "build_deps": [],
+    "license": "OpenSSL"
+  },
+  "libopenssl-conf": {
+    "version": "1.1.1q",
+    "runtime_deps": [
+      "libopenssl"
+    ],
+    "build_deps": [],
+    "license": "OpenSSL"
+  },
+  "libpam": {
+    "version": "1.5.1",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "BSD-3c,GPL"
+  },
+  "libpcap": {
+    "version": "1.9.1",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "BSD-3-Clause"
+  },
+  "libplist": {
+    "version": "2.2.0",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "LGPL-2.1-or-later"
+  },
+  "libpopt": {
+    "version": "1.16",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "MIT"
+  },
+  "libpthread": {
+    "version": "z8106-v1.0.1.sub2",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "GPL-3.0-with-GCC-exception"
+  },
+  "libqrencode": {
+    "version": "4.1.1",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "LGPL-2.1-or-later"
+  },
+  "libreadline": {
+    "version": "8.1",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "GPL-3.0-or-later"
+  },
+  "librt": {
+    "version": "z8106-v1.0.1.sub2",
+    "runtime_deps": [
+      "libpthread"
+    ],
+    "build_deps": [],
+    "license": "GPL-3.0-with-GCC-exception"
+  },
+  "libsqlite3": {
+    "version": "3330000",
+    "runtime_deps": [
+      "libpthread",
+      "zlib"
+    ],
+    "build_deps": [],
+    "license": "PUBLICDOMAIN"
+  },
+  "libtasn1": {
+    "version": "4.16.0",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "LGPL-2.1-or-later"
+  },
+  "libtirpc": {
+    "version": "1.3.2",
+    "runtime_deps": [
+      "libpthread"
+    ],
+    "build_deps": [],
+    "license": "BSD-3-Clause"
+  },
+  "libubox": {
+    "version": "2021-05-16-b14c4688",
+    "runtime_deps": [],
+    "build_deps": [
+      "lua"
+    ],
+    "license": "ISC"
+  },
+  "libubus": {
+    "version": "2021-06-30-4fc532c8",
+    "runtime_deps": [
+      "libubox"
+    ],
+    "build_deps": [],
+    "license": "LGPL-2.1"
+  },
+  "libubus-lua": {
+    "version": "2021-06-30-4fc532c8",
+    "runtime_deps": [
+      "libubus"
+    ],
+    "build_deps": [],
+    "license": "LGPL-2.1"
+  },
+  "libuci": {
+    "version": "2021-04-14-4b3db117",
+    "runtime_deps": [
+      "libubox"
+    ],
+    "build_deps": [],
+    "license": "LGPL-2.1"
+  },
+  "libuci-lua": {
+    "version": "2021-04-14-4b3db117",
+    "runtime_deps": [
+      "libuci"
+    ],
+    "build_deps": [],
+    "license": "LGPL-2.1"
+  },
+  "libuclient": {
+    "version": "2021-05-14-6a6011df",
+    "runtime_deps": [
+      "libubox"
+    ],
+    "build_deps": [
+      "ustream-ssl"
+    ],
+    "license": "ISC"
+  },
+  "libudev-zero": {
+    "version": "1.0.0",
+    "runtime_deps": [
+      "libevdev"
+    ],
+    "build_deps": [],
+    "license": "MIT"
+  },
+  "liburing": {
+    "version": "0.7",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "MIT"
+  },
+  "libusb": {
+    "version": "1.0.24",
+    "runtime_deps": [
+      "libpthread",
+      "librt"
+    ],
+    "build_deps": [],
+    "license": "LGPL-2.1-or-later"
+  },
+  "libusb-1.0": {
+    "version": "1.0.24",
+    "runtime_deps": [
+      "libpthread",
+      "librt"
+    ],
+    "build_deps": [],
+    "license": "LGPL-2.1-or-later"
+  },
+  "libusbmuxd": {
+    "version": "2.0.2",
+    "runtime_deps": [
+      "libplist",
+      "libpthread",
+      "zlib"
+    ],
+    "build_deps": [],
+    "license": "LGPL-2.1-or-later"
+  },
+  "libustream-openssl": {
+    "version": "2022-01-16-868fd881",
+    "runtime_deps": [
+      "libopenssl",
+      "openssl"
+    ],
+    "build_deps": [],
+    "license": "ISC"
+  },
+  "libuuid": {
+    "version": "2.36.1",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "GPL-2.0"
+  },
+  "libvorbis": {
+    "version": "1.3.7",
+    "runtime_deps": [
+      "libogg"
+    ],
+    "build_deps": [],
+    "license": "BSD-3-Clause"
+  },
+  "libwolfssl": {
+    "version": "5.2.0",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "GPL-2.0-or-later"
+  },
+  "libxml2": {
+    "version": "2.9.14",
+    "runtime_deps": [
+      "libpthread",
+      "zlib"
+    ],
+    "build_deps": [],
+    "license": "MIT"
+  },
+  "libxtables": {
+    "version": "1.8.7",
+    "runtime_deps": [
+      "libnetfilter-conntrack",
+      "libnftnl"
+    ],
+    "build_deps": [],
+    "license": "GPL-2.0"
+  },
+  "linux": {
+    "version": "5.4.213",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "GPL-2.0"
+  },
+  "logd": {
+    "version": "2020-10-25-9ef88681",
+    "runtime_deps": [
+      "libblobmsg-json",
+      "librt",
+      "libubox",
+      "libubus"
+    ],
+    "build_deps": [],
+    "license": "GPL-2.0"
+  },
+  "lua": {
+    "version": "z8106-v1.0.1.sub2",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "unknown"
+  },
+  "lua-cjson": {
+    "version": "2.1.0",
+    "runtime_deps": [
+      "lua"
+    ],
+    "build_deps": [],
+    "license": "MIT"
+  },
+  "luasocket": {
+    "version": "2019-04-21-733af884",
+    "runtime_deps": [
+      "lua"
+    ],
+    "build_deps": [],
+    "license": "MIT"
+  },
+  "luci": {
+    "version": "z8106-v1.0.1.sub2",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "Apache-2.0"
+  },
+  "luci-app-cellularinfo": {
+    "version": "v2.0",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "GPLv2"
+  },
+  "luci-app-mtk": {
+    "version": "z8106-v1.0.1.sub2",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "unknown"
+  },
+  "luci-app-watchdog": {
+    "version": "v2.0",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "GPLv2"
+  },
+  "luci-base": {
+    "version": "z8106-v1.0.1.sub2",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "MIT"
+  },
+  "luci-lib-base": {
+    "version": "z8106-v1.0.1.sub2",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "unknown"
+  },
+  "luci-lib-ip": {
+    "version": "z8106-v1.0.1.sub2",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "Apache-2.0"
+  },
+  "luci-lib-json": {
+    "version": "z8106-v1.0.1.sub2",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "Apache-2.0"
+  },
+  "luci-lib-jsonc": {
+    "version": "z8106-v1.0.1.sub2",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "unknown"
+  },
+  "luci-lib-nixio": {
+    "version": "z8106-v1.0.1.sub2",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "Apache-2.0"
+  },
+  "mapd": {
+    "version": "z8106-v1.0.1.sub2",
+    "runtime_deps": [
+      "libmapd",
+      "wapp"
+    ],
+    "build_deps": [
+      "libmapd"
+    ],
+    "license": "unknown"
+  },
+  "mii-mgr": {
+    "version": "z8106-v1.0.1.sub2",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "unknown"
+  },
+  "minicom": {
+    "version": "2.7.1",
+    "runtime_deps": [
+      "libncurses"
+    ],
+    "build_deps": [],
+    "license": "GPL-2.0"
+  },
+  "minidlna": {
+    "version": "1.3.0",
+    "runtime_deps": [
+      "libexif",
+      "libflac",
+      "libpthread",
+      "libvorbis"
+    ],
+    "build_deps": [],
+    "license": "GPL-2.0-or-later,BSD-3-Clause"
+  },
+  "miniupnpd": {
+    "version": "2.2.1",
+    "runtime_deps": [
+      "iptables",
+      "libcap-ng",
+      "libuuid"
+    ],
+    "build_deps": [],
+    "license": "BSD-3-Clause"
+  },
+  "mosquitto-client-ssl": {
+    "version": "2.0.13",
+    "runtime_deps": [
+      "libmosquitto-ssl"
+    ],
+    "build_deps": [],
+    "license": "EPL-2.0"
+  },
+  "mqtt-client": {
+    "version": "z8106-v1.0.1.sub2",
+    "runtime_deps": [
+      "libjson-c"
+    ],
+    "build_deps": [],
+    "license": "unknown"
+  },
+  "mtd": {
+    "version": "z8106-v1.0.1.sub2",
+    "runtime_deps": [
+      "libubox"
+    ],
+    "build_deps": [],
+    "license": "GPL-2.0+"
+  },
+  "mtk-base-files": {
+    "version": "z8106-v1.0.1.sub2",
+    "runtime_deps": [
+      "base-files",
+      "lua"
+    ],
+    "build_deps": [
+      "base-files"
+    ],
+    "license": "GPL-2.0"
+  },
+  "mtk-factory-rw": {
+    "version": "1",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "unknown"
+  },
+  "mtkhnat-util": {
+    "version": "1",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "unknown"
+  },
+  "musl": {
+    "version": "1.1.24",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "unknown"
+  },
+  "mwan3": {
+    "version": "2.10.13",
+    "runtime_deps": [
+      "ipset",
+      "iptables",
+      "iptables-mod-conntrack-extra",
+      "iptables-mod-ipopt",
+      "jshn"
+    ],
+    "build_deps": [],
+    "license": "GPL-2.0"
+  },
+  "netifd": {
+    "version": "2021-10-30-8f82742c",
+    "runtime_deps": [
+      "jshn",
+      "libnl-tiny",
+      "libubox",
+      "libubus",
+      "libuci",
+      "ubus",
+      "ubusd"
+    ],
+    "build_deps": [],
+    "license": "GPL-2.0"
+  },
+  "ntfs-3g": {
+    "version": "2017.3.23",
+    "runtime_deps": [
+      "libfuse",
+      "libpthread"
+    ],
+    "build_deps": [],
+    "license": "GPL-2.0-only,LGPL-2.1-or-later"
+  },
+  "ntfs-3g-utils": {
+    "version": "2017.3.23",
+    "runtime_deps": [
+      "libgcrypt",
+      "libuuid"
+    ],
+    "build_deps": [],
+    "license": "GPL-2.0-only,LGPL-2.1-or-later"
+  },
+  "odhcp6c": {
+    "version": "2021-01-09-53f07e90",
+    "runtime_deps": [
+      "libubox"
+    ],
+    "build_deps": [],
+    "license": "GPL-2.0"
+  },
+  "odhcpd-ipv6only": {
+    "version": "2021-07-18-bc9d317f",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "GPL-2.0"
+  },
+  "omcproxy": {
+    "version": "2018-12-14-722151f0",
+    "runtime_deps": [
+      "libubox",
+      "libubus"
+    ],
+    "build_deps": [],
+    "license": "Apache-2.0"
+  },
+  "openssh-sftp-server": {
+    "version": "8.4p1",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "BSD,ISC"
+  },
+  "openssl": {
+    "version": "1.1.1q",
+    "runtime_deps": [
+      "libopenssl",
+      "libopenssl-conf"
+    ],
+    "build_deps": [],
+    "license": "OpenSSL"
+  },
+  "openssl-util": {
+    "version": "1.1.1q",
+    "runtime_deps": [
+      "libopenssl",
+      "libopenssl-conf"
+    ],
+    "build_deps": [],
+    "license": "OpenSSL"
+  },
+  "openvpn-easy-rsa": {
+    "version": "3.0.8",
+    "runtime_deps": [
+      "openssl-util"
+    ],
+    "build_deps": [],
+    "license": "GPL-2.0"
+  },
+  "openwrt": {
+    "version": "z8106-v1.0.1.sub2",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "MIT or Linux-syscall-note or ISC or BSD-3-Clause or GPL-2.0 or BSD-2-Clause or GPL-1.0"
+  },
+  "openwrt-keyring": {
+    "version": "2021-02-20-49283916",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "GPL-2.0"
+  },
+  "opkg": {
+    "version": "2021-06-13-1bf042dd",
+    "runtime_deps": [
+      "libpthread",
+      "libubox",
+      "uclient-fetch"
+    ],
+    "build_deps": [],
+    "license": "GPL-2.0"
+  },
+  "osimodel": {
+    "version": "z8106-v1.0.1.sub2",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "unknown"
+  },
+  "ppp": {
+    "version": "2.4.8",
+    "runtime_deps": [],
+    "build_deps": [
+      "libpcap"
+    ],
+    "license": "BSD-4-Clause"
+  },
+  "ppp-mod-pppoe": {
+    "version": "2.4.8",
+    "runtime_deps": [],
+    "build_deps": [
+      "libpcap"
+    ],
+    "license": "BSD-4-Clause"
+  },
+  "ppp-mod-pppol2tp": {
+    "version": "2.4.8",
+    "runtime_deps": [
+      "kmod"
+    ],
+    "build_deps": [
+      "libpcap"
+    ],
+    "license": "BSD-4-Clause"
+  },
+  "ppp-mod-pptp": {
+    "version": "2.4.8",
+    "runtime_deps": [
+      "resolveip"
+    ],
+    "build_deps": [
+      "libpcap"
+    ],
+    "license": "BSD-4-Clause"
+  },
+  "procd": {
+    "version": "2021-03-08-2cfc26f8",
+    "runtime_deps": [
+      "jshn",
+      "libblobmsg-json",
+      "libjson-c",
+      "libjson-script",
+      "librt",
+      "libubox",
+      "libubus",
+      "ubox",
+      "ubus",
+      "ubusd"
+    ],
+    "build_deps": [],
+    "license": "GPL-2.0"
+  },
+  "qfirehose": {
+    "version": "z8106-v1.0.1.sub2",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "unknown"
+  },
+  "qfirm-update": {
+    "version": "z8106-v1.0.1.sub2",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "unknown"
+  },
+  "qos-scripts": {
+    "version": "1.3.1",
+    "runtime_deps": [
+      "iptables",
+      "iptables-mod-conntrack-extra",
+      "iptables-mod-ipopt"
+    ],
+    "build_deps": [],
+    "license": "GPL-2.0"
+  },
+  "qrencode": {
+    "version": "4.1.1",
+    "runtime_deps": [
+      "libqrencode"
+    ],
+    "build_deps": [],
+    "license": "LGPL-2.1-or-later"
+  },
+  "regs": {
+    "version": "z8106-v1.0.1.sub2",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "unknown"
+  },
+  "resolveip": {
+    "version": "z8106-v1.0.1.sub2",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "GPL-2.0"
+  },
+  "rpcd": {
+    "version": "2022-02-19-8d26a1ba",
+    "runtime_deps": [
+      "libubox",
+      "libubus"
+    ],
+    "build_deps": [],
+    "license": "ISC"
+  },
+  "rpcd-mod-luci": {
+    "version": "20210614",
+    "runtime_deps": [
+      "libnl-tiny",
+      "libubox",
+      "libubus",
+      "rpcd"
+    ],
+    "build_deps": [
+      "iwinfo"
+    ],
+    "license": "Apache-2.0"
+  },
+  "rpcd-mod-rrdns": {
+    "version": "20170710",
+    "runtime_deps": [
+      "libubox",
+      "libubus",
+      "rpcd"
+    ],
+    "build_deps": [],
+    "license": "Apache-2.0"
+  },
+  "sigma-daemon": {
+    "version": "z8106-v1.0.1.sub2",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "unknown"
+  },
+  "speedtest-cli": {
+    "version": "z8106-v1.0.1.sub2",
+    "runtime_deps": [
+      "libcurl",
+      "libexpat"
+    ],
+    "build_deps": [],
+    "license": "unknown"
+  },
+  "sqlite3-cli": {
+    "version": "3330000",
+    "runtime_deps": [
+      "libedit",
+      "libreadline"
+    ],
+    "build_deps": [],
+    "license": "PUBLICDOMAIN"
+  },
+  "swconfig": {
+    "version": "z8106-v1.0.1.sub2",
+    "runtime_deps": [
+      "libnl-tiny",
+      "libuci"
+    ],
+    "build_deps": [],
+    "license": "GPL-2.0"
+  },
+  "switch": {
+    "version": "z8106-v1.0.1.sub2",
+    "runtime_deps": [
+      "libnl-tiny"
+    ],
+    "build_deps": [],
+    "license": "unknown"
+  },
+  "sys-upgrade": {
+    "version": "z8106-v1.0.1.sub2",
+    "runtime_deps": [
+      "luci"
+    ],
+    "build_deps": [],
+    "license": "unknown"
+  },
+  "tc-mod-iptables": {
+    "version": "5.11.0",
+    "runtime_deps": [
+      "libxtables"
+    ],
+    "build_deps": [
+      "iptables"
+    ],
+    "license": "GPL-2.0"
+  },
+  "tc-tiny": {
+    "version": "5.11.0",
+    "runtime_deps": [
+      "libmnl",
+      "libxtables",
+      "tc-mod-iptables"
+    ],
+    "build_deps": [
+      "iptables"
+    ],
+    "license": "GPL-2.0"
+  },
+  "tcpdump": {
+    "version": "4.9.3",
+    "runtime_deps": [
+      "libpcap"
+    ],
+    "build_deps": [],
+    "license": "BSD-3-Clause"
+  },
+  "terminfo": {
+    "version": "6.2",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "MIT"
+  },
+  "ubi-utils": {
+    "version": "2.1.2",
+    "runtime_deps": [],
+    "build_deps": [
+      "util-linux"
+    ],
+    "license": "GPLv2"
+  },
+  "ubox": {
+    "version": "2020-10-25-9ef88681",
+    "runtime_deps": [
+      "librt",
+      "libubox",
+      "libubus",
+      "libuci",
+      "ubus",
+      "ubusd"
+    ],
+    "build_deps": [],
+    "license": "GPL-2.0"
+  },
+  "ubus": {
+    "version": "2021-06-30-4fc532c8",
+    "runtime_deps": [
+      "libblobmsg-json",
+      "libubus",
+      "ubusd"
+    ],
+    "build_deps": [],
+    "license": "LGPL-2.1"
+  },
+  "ubusd": {
+    "version": "2021-06-30-4fc532c8",
+    "runtime_deps": [
+      "libblobmsg-json",
+      "libubox"
+    ],
+    "build_deps": [],
+    "license": "LGPL-2.1"
+  },
+  "uci": {
+    "version": "2021-04-14-4b3db117",
+    "runtime_deps": [
+      "libuci"
+    ],
+    "build_deps": [],
+    "license": "LGPL-2.1"
+  },
+  "uclient-fetch": {
+    "version": "2021-05-14-6a6011df",
+    "runtime_deps": [
+      "libuclient"
+    ],
+    "build_deps": [
+      "ustream-ssl"
+    ],
+    "license": "ISC"
+  },
+  "uhttpd": {
+    "version": "2021-03-21-15346de8",
+    "runtime_deps": [
+      "libblobmsg-json",
+      "libjson-c",
+      "libjson-script",
+      "libubox"
+    ],
+    "build_deps": [
+      "ustream-ssl"
+    ],
+    "license": "ISC"
+  },
+  "uhttpd-mod-ubus": {
+    "version": "2021-03-21-15346de8",
+    "runtime_deps": [
+      "libblobmsg-json",
+      "libubus",
+      "uhttpd"
+    ],
+    "build_deps": [
+      "ustream-ssl"
+    ],
+    "license": "ISC"
+  },
+  "urandom-seed": {
+    "version": "z8106-v1.0.1.sub2",
+    "runtime_deps": [
+      "getrandom"
+    ],
+    "build_deps": [],
+    "license": "GPL-2.0-only"
+  },
+  "urngd": {
+    "version": "2020-01-21-c7f7b6b6",
+    "runtime_deps": [
+      "libubox"
+    ],
+    "build_deps": [],
+    "license": "GPL-2.0,BSD-3-Clause"
+  },
+  "usbids": {
+    "version": "0.359",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "GPL-2.0-or-later,,XFree86-1.0"
+  },
+  "usbmuxd": {
+    "version": "1.1.1",
+    "runtime_deps": [
+      "libimobiledevice",
+      "libopenssl",
+      "librt",
+      "libusb",
+      "libusbmuxd"
+    ],
+    "build_deps": [],
+    "license": "GPL-2.0-or-later"
+  },
+  "usbutils": {
+    "version": "013",
+    "runtime_deps": [
+      "libpthread",
+      "librt",
+      "libusb",
+      "usbids"
+    ],
+    "build_deps": [],
+    "license": "GPL-2.0-only"
+  },
+  "usign": {
+    "version": "2020-05-23-f1f65026",
+    "runtime_deps": [
+      "libubox"
+    ],
+    "build_deps": [],
+    "license": "ISC"
+  },
+  "ustream-ssl": {
+    "version": "2022-01-16-868fd881",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "ISC"
+  },
+  "util-linux": {
+    "version": "2.36.1",
+    "runtime_deps": [
+      "librt"
+    ],
+    "build_deps": [],
+    "license": "GPL-2.0"
+  },
+  "wapp": {
+    "version": "z8106-v1.0.1.sub2",
+    "runtime_deps": [
+      "libkvcutil",
+      "libnl-tiny",
+      "libopenssl",
+      "libpthread",
+      "librt"
+    ],
+    "build_deps": [],
+    "license": "unknown"
+  },
+  "wifi-monitor": {
+    "version": "z8106-v1.0.1.sub2",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "unknown"
+  },
+  "wifi-profile": {
+    "version": "z8106-v1.0.1.sub2",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "GPL-2.0"
+  },
+  "wificonf": {
+    "version": "z8106-v1.0.1.sub2",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "unknown"
+  },
+  "wifidog": {
+    "version": "1.3.0",
+    "runtime_deps": [
+      "iptables-mod-extra",
+      "iptables-mod-ipopt",
+      "iptables-mod-nat-extra",
+      "libpthread"
+    ],
+    "build_deps": [],
+    "license": "GPL-2.0-or-later"
+  },
+  "wifimac-trackerd": {
+    "version": "z8106-v1.0.1.sub2",
+    "runtime_deps": [
+      "libjson-c"
+    ],
+    "build_deps": [],
+    "license": "unknown"
+  },
+  "wireguard-tools": {
+    "version": "1.0.20210223",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "GPL-2.0"
+  },
+  "wireless-regdb": {
+    "version": "2021.08.28",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "unknown"
+  },
+  "wireless-tools": {
+    "version": "29",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "GPL-2.0"
+  },
+  "wsdd2": {
+    "version": "2021-08-09-bcc51c3e",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "GPL-3.0-only"
+  },
+  "xl2tpd": {
+    "version": "1.3.16",
+    "runtime_deps": [
+      "resolveip"
+    ],
+    "build_deps": [],
+    "license": "GPL-2.0"
+  },
+  "z8106ax-dsim-files": {
+    "version": "z8106-v1.0.1.sub2",
+    "runtime_deps": [],
+    "build_deps": [],
+    "license": "GPLv2"
+  },
+  "zlib": {
+    "version": "1.2.11",
+    "runtime_deps": [
+      "zlib"
+    ],
+    "build_deps": [],
+    "license": "Zlib"
+  }
+};
+
+        function renderPackages(filter = '') {
+            const container = document.getElementById('packages-container');
+            container.innerHTML = '';
+
+            let totalRuntimeDeps = 0;
+            let totalBuildDeps = 0;
+
+            Object.keys(graphData).sort().forEach(pkgName => {
+                if (filter && !pkgName.toLowerCase().includes(filter.toLowerCase())) {
+                    return;
+                }
+
+                const pkg = graphData[pkgName];
+                totalRuntimeDeps += pkg.runtime_deps.length;
+                totalBuildDeps += pkg.build_deps.length;
+
+                const packageDiv = document.createElement('div');
+                packageDiv.className = 'package';
+
+                let html = `
+                    <div class="package-name">${pkgName}</div>
+                    <div class="package-version">Version: ${pkg.version}</div>
+                    <div class="package-version">License: ${pkg.license}</div>
+                `;
+
+                if (pkg.runtime_deps.length > 0 || pkg.build_deps.length > 0) {
+                    html += '<div class="dependencies">';
+
+                    if (pkg.runtime_deps.length > 0) {
+                        html += '<div class="dep-type runtime">Runtime Dependencies:</div>';
+                        html += '<ul class="dep-list">';
+                        pkg.runtime_deps.forEach(dep => {
+                            html += `<li>${dep}</li>`;
+                        });
+                        html += '</ul>';
+                    }
+
+                    if (pkg.build_deps.length > 0) {
+                        html += '<div class="dep-type build">Build Dependencies:</div>';
+                        html += '<ul class="dep-list">';
+                        pkg.build_deps.forEach(dep => {
+                            html += `<li>${dep}</li>`;
+                        });
+                        html += '</ul>';
+                    }
+
+                    html += '</div>';
+                }
+
+                packageDiv.innerHTML = html;
+                container.appendChild(packageDiv);
+            });
+
+            document.getElementById('total-runtime-deps').textContent = totalRuntimeDeps;
+            document.getElementById('total-build-deps').textContent = totalBuildDeps;
+        }
+
+        document.getElementById('search').addEventListener('input', (e) => {
+            renderPackages(e.target.value);
+        });
+
+        renderPackages();
+    </script>
+</body>
+</html>

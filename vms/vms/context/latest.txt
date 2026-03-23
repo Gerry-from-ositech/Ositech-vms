@@ -1,0 +1,39 @@
+Issue when creating dynamic content like HTML that we want shown in a different browser Tab
+Sometimes this will not work (in prodction).
+
+
+In 2026, the recommended way to load dynamic content into a new browser tab in Reflex—without hitting 404 timing issues—is to use Dynamic Routes combined with rx.redirect(..., is_external=True). This avoids the "stale file" issue inherent to the .web/public or assets/ folders during development. 
+Solution: The "Route Over File" Pattern
+Instead of writing a physical HTML file and trying to "open" it, create a dynamic Reflex page that reads the content from your State. This ensures the route is always "warm" and ready for the browser.
+
+Define a State to hold your HTML:
+python
+class State(rx.State):
+    dynamic_html: str = ""
+
+    def open_new_tab_with_content(self, content: str):
+        self.dynamic_html = content
+        # This triggers a redirection to a pre-defined route in a new tab
+        return rx.redirect("/report-viewer", is_external=True)
+Use code with caution.
+
+Create a dedicated "Viewer" page:
+python
+def report_viewer():
+    # rx.html renders raw HTML strings safely
+    return rx.html(State.dynamic_html)
+
+app = rx.App()
+app.add_page(index)
+app.add_page(report_viewer, route="/report-viewer")
+
+
+
+Why this fixes the 404:
+Instant Registration: Unlike files in assets/, which require the Next.js dev server to re-scan the disk, a route defined in app.add_page is registered immediately.
+State Persistence: When the new tab opens at /report-viewer, it connects to the same session state and pulls the dynamic_html content you just set.
+Tab Control: The is_external=True parameter in rx.redirect is the framework-native way to perform a window.open while maintaining session integrity. 
+If you must use a physical file:
+If your requirement strictly demands a standalone HTML file (e.g., a pre-rendered report):
+The Wait is mandatory: You must use await asyncio.sleep(0.5) on the backend before returning the redirect to allow the dev server to index the new file.
+Reflex Native Event: Return rx.redirect("/yourfile.html", is_external=True) from your event handler rather than using yield rx.call_script. The native event is less likely to be blocked by pop-up blockers

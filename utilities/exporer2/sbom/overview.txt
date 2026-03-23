@@ -1,0 +1,26 @@
+Within this directory are utilities that manage the SBOM for project Explorer II - OpenWRT21.02-Z8106 within the Ositech Vulnerability Management System (OVMS)
+
+Two main python scripts:
+
+buildExp2Sbom.py
+This utility inputs the projects package manifest ( obtained by running the vigiles-openwrt.py utility on the  OpenWRT21.02-Z8106 dev system)
+and creates a CycloneDX SBOM. In addition project Dependant network presentations using HTML files are produced along with two csv files
+(packageDBdata.csv and samecpe.csv) that can be used to populate tables in the OVSM database exp2db.
+
+Artifacts created by this utility:
+exp2-sbom.json                  - the CycloneDX SBOM
+packageDBdata.csv               - package data for the OVMS database
+samecpe.csv                     - packages with same CPE - TODO - add a table in the database, see sameCPE.txt
+dependency-graph.html           - HTML page showing static dependency graph
+explorer2_dependency_graph.html - HTML page showing dynamic and interactive dependency graph
+
+Requirements:
+mediatek-manifest.json   - the package metadata for project Explorer II - OpenWRT21.02-Z8106 
+
+compareOldAndNew.py
+This utility compares the contents in packageDBdata.csv with the current content of the OVMS database to show in the terminal any 
+differences that could indicate changes to the database in order to keep it updated.
+
+copyDependancyFile.sh
+This script Copies the dependency HTML to the React frontend for access by the browser.
+

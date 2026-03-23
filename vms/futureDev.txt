@@ -1,0 +1,41 @@
+Future devlopment:
+
+Change "Triage CVEs" menuitem to be the parent of two sub-items and move its event handler logic to the new "Triage All" sub-item
+Triage CVEs       >
+    Triage All
+    Linux auto-triage
+
+The Triage All sub menu should perfrom the logic that was previosly perfromed by the 'Triage CVEs' item
+
+The Linux Auto-Triage  hander will bring up a modal dialog that is used to setup and run the long running task following the
+same pattern as the "Scan All Packages" menu item.
+
+The "Linux Auto-triage Dialog
+On the first render of the modal read all cve-ids of unfixed Linux - show number loaded
+allows user to set starting CVE ID  - must be in the list read from db 
+run single - run the current cve and stop 
+run all - run all showing busy UI state 
+
+Create a utility module "runLinuxTriage.py" that can be run standalone mode utilizing if __name__ == "__main__":
+It should have access to the NVD API response for the linux package at:
+f"/home/gerry/vms/projects/{proj_file_path}/nvd_response/linux.json"
+
+Import functions from db.py to allow connecting to project databases 
+Access the functioanlity in triageLinuxCves.py
+Will perform the following tasks.
+Load all cveid from project database for package linux and state = "Unfixed"
+load in the linux.json data and produce a prompt that will single step so that for each cveid from the database the
+corresponding cve detail from the linux json object is pprinted to the console.
+
+
+backend task "runLinuxTriage.py" performs linux triage including Patch url managment and Linux component  lookup
+Emit messages to the output window:
+CVEID - Url component not found - filtered as N/A
+CVEID - Url compoent found - keep Unfixed
+CVEID - no Patch URL - keep Unfixed
+CVEID - no Patch
+CVEID - no Patch, Suggested version upgrade x.x.x
+
+At the end show stats.
+Number of CVEs processed
+number Filtered as N/A

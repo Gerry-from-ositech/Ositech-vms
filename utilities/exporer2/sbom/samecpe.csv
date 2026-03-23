@@ -1,0 +1,15 @@
+pkgname,pkglist
+attr,libattr
+avahi,"avahi-dbus-daemon,libavahi-client,libavahi-dbus-support"
+gps_daemon,"gpsd,gpsd-clients,gpsd-utils"
+mosquitto,"libmosquitto-ssl,mosquitto-client-ssl"
+dbus,libdbus
+libcurl,curl
+iproute2,"ip-bridge,ip-tiny,tc-mod-iptables,tc-tiny"
+util-linux,"libblkid,libuuid"
+libnl,"libnl-core,libnl-genl"
+iptables,"ip6tables,iptables-mod-conntrack-extra,iptables-mod-extra,iptables-mod-ipopt,iptables-mod-ipsec,iptables-mod-nat-extra,libip4tc,libip6tc,libxtables"
+ntfs-3g,ntfs-3g-utils
+openssl,"libopenssl,libopenssl-conf,openssl-util"
+ppp,"chat,ppp-mod-pppoe,ppp-mod-pppol2tp,ppp-mod-pptp"
+sqlite,"libsqlite3,sqlite3-cli"

@@ -1,0 +1,50 @@
+Changes are required to implent the design below. The project files will be split so that the HTML files can be accessed and loaded into new browser Tabs when required. They will be placed in assets/projects/.... The other project files will be in the projects\ folder as described below. 
+
+The "projects" directory will be excluded from Reflex watching by use of the environment variable REFLEX_HOT_RELOAD_EXCLUDE_PATHS="assets:projects".
+
+These files are Project specific and must be kept separate and must be permanent across reboots of the system. The projects file structure ia shown below along with the project specific html files in assets/projects/..
+
+This projects file hierarchy shown below defines separate spaces to hold each projects files, The projconf.py file witch gets set when a user login is registers.  After that the currently active project will use it to access the projects files space.
+
+HTML files have to be serverd so they can be loaded in a Browser Tab
+
+The projects directory will not be watched by reflex
+ ../vms/
+      assets/projects/Explorer_II/reports/
+                                 vulnReport_2025_11_17_02:51_PM.html
+           
+                                 depends/
+                                         dependancy_graph.html
+                                         lib/
+                                           *.js
+                                     REFLEX_HOT_RELOAD_EXCLUDE_PATHS="assets:projects"      *.css
+        :
+      projects/     # each project subdirectory is defined in the projConfig.py which is set when the user registers after login
+           Explorer_II/    # containes runtime generated files for specific project
+                        scan_history.json
+                        current_scan_time
+                        linux_components.json
+                        nvd_response/  # dir to hold NVD JSON response from API calls
+                        nvd_response_prev/
+                        scan.log       #  created by Python logging
+                        app.log
+
+            Test1/
+                        scan_history.json
+                        current_scan_time
+                        linux_components.json
+                        nvd_response/  # dir to hold NVD JSON response from API calls
+                        nvd_response_prev/
+                        scan.log       #  created by Python logging
+                        app.log
+           
+      rxconfig.py
+      vms/
+         db.py
+         projconf.py
+           :
+         vms.py
+         .env        <- REFLEX_HOT_RELOAD_EXCLUDE_PATHS="assets:projects"
+
+Using the above file structure the menu_create_full_report() and make_html_report() functions should be redesigned to create the HTML file using the current_scan_time project file and datetime text to make the file name unique. 
+

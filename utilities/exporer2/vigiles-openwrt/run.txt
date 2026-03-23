@@ -1,0 +1,1 @@
+./vigiles-openwrt.py -b /home/gerry/OpenWRT21.02-Z8106 -o /home/gerry/vigiles-openwrt/output -I -M -D -k /home/gerry/OpenWRT21.02-Z8106/build_dir/target-aarch64_cortex-a53_musl/linux-mediatek_mt7981/linux-5.4.213/.config

@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python3:*)",
+      "Bash(pip install:*)",
+      "Bash(pip3 install:*)",
+      "Bash(cd /home/gerry/Ositech-vms/utilities && source venv/bin/activate && python -c \"import networkx; import pyvis; print\\('networkx:', networkx.__version__\\); print\\('pyvis:', pyvis.__version__\\)\")",
+      "Bash(find /home/gerry/Ositech-vms -maxdepth 3 -name \"*.sh\" -type f 2>/dev/null | grep -v \".venv\\\\|.web\\\\|__pycache__\")",
+      "Bash(ls -lh /home/gerry/Ositech-vms/utilities/project_manager/*.py)",
+      "Bash(chmod +x /home/gerry/Ositech-vms/utilities/project_manager/vms_proj_manage.py)",
+      "Bash(find /home/gerry -name \"*dump*\" -o -name \"*component*cve*\" -o -name \"*cve*component*\" 2>/dev/null | grep \"\\\\.py$\")",
+      "Bash(chmod +x /home/gerry/Ositech-vms/utilities/project_manager/test_proj_db.py)",
+      "Bash(chmod:*)"
+    ]
+  }
+}
