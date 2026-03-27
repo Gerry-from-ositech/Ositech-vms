@@ -67,15 +67,27 @@ DB_CONFIGS = {
 # Referenced by:
 #     TABLE "cves" CONSTRAINT "cves_pkgname_fkey" FOREIGN KEY (pkgname) REFERENCES packages(pkgname)
 # 
-# exp2db=# \d group_packages
-#                Table "public.group_packages"
+#
+# exp2db=# \d cpe_groups
+#                Table "public.cpe_groups"
 #   Column  |  Type   | Collation | Nullable | Default 
 # ----------+---------+-----------+----------+---------
-#  cpe_id   | text    |           | not null | 
-#  packages | text    |           |          | 
+#  pkgname  | text    |           | not null | 
+#  cpe_group| text    |           |          | 
 # Indexes:
-#     "cpe_id_pkey" PRIMARY KEY, btree (cpe_id)
+#     "cpe_groups_pkey" PRIMARY KEY, btree (pkgname)
 # 
+#
+# exp2db=# \d patched_cves
+#                Table "public.patched_cves"
+#   Column     |  Type   | Collation | Nullable | Default 
+# -------------+---------+-----------+----------+---------
+#  pkgname     | text    |           | not null | 
+#  patched_cves| text    |           |          | 
+# Indexes:
+#     "patched_cves_pkey" PRIMARY KEY, btree (pkgname)
+# 
+#
 # exp2db=# \d cves
 #                        Table "public.cves"
 #     Column    |       Type       | Collation | Nullable | Default 
